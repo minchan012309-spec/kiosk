@@ -5,6 +5,7 @@ const require = createRequire(import.meta.url);
 const here = path.dirname(fileURLToPath(import.meta.url));
 const out = path.join(here, 'out'); fs.mkdirSync(out, { recursive: true });
 const font = f => fs.readFileSync(path.join(here, 'fonts', f)).toString('base64');
+const vendor = f => fs.readFileSync(path.join(here, 'vendor', f), 'utf8').replace(/\/\/# sourceMappingURL=\S+/g, '').replace(/<\/script/gi, '<\\/script');
 
 const PLACE = '컴퓨터실 · 미디어실 · 2층 본교무실 앞 홈베이스';
 // 안내판 데이터: fun = 병맛, basic = 기본
@@ -124,6 +125,10 @@ body.basic .bub{background:rgba(255,255,255,.92)}
 .ptag{flex:none;font:800 calc(var(--u)*5.4) JB,monospace;color:var(--c);background:#1a0f4a;padding:calc(var(--u)*1.2) calc(var(--u)*3);border-radius:calc(var(--u)*1.4)}
 .pfoot{position:absolute;z-index:2;left:calc(var(--u)*12);right:calc(var(--u)*12);bottom:calc(var(--u)*9);display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:calc(var(--u)*5.4);color:var(--mute)}
 .pfoot b{font-family:JB;color:#c6ff3a;margin-right:calc(var(--u)*2.4)}.pfoot span:first-child{color:#fff}
+.busy{position:fixed;inset:0;z-index:99;display:none;place-items:center;background:rgba(10,4,40,.75);font:900 22px PL;color:#c6ff3a}
+body.exporting .busy{display:grid}
+body.exporting .sign{zoom:1!important}
+body.exporting [contenteditable]{outline:none!important}
 [contenteditable]:hover{outline:2px dashed rgba(255,255,255,.4);outline-offset:3px}
 [contenteditable]:focus{outline:2px solid #c6ff3a;outline-offset:3px}
 @media screen and (max-width:1160px){.sign{zoom:var(--fit,1)}}
@@ -139,9 +144,13 @@ body.basic .bub{background:rgba(255,255,255,.92)}
   <label>스타일 <select id="mode"><option value="fun">병맛</option><option value="basic">기본</option></select></label>
   <label>용지 <select id="paper"><option value="A4">A4 가로</option><option value="A3">A3 가로</option></select></label>
   <button id="addCombo">+ 이정표 추가</button>
-  <button class="main" id="printAll">전체 인쇄 / PDF 저장</button>
+  <button class="main" id="pdfAll">전체 PDF 다운로드</button>
+  <button id="printAll">전체 인쇄</button>
 </div>
 <main id="app"></main>
+<div class="busy" id="busy">PDF 만드는 중...</div>
+<script>${vendor('html-to-image.js')}</script>
+<script>${vendor('jspdf.umd.min.js')}</script>
 <script>
 var DATA = ${JSON.stringify(DATA)};
 (function(){
@@ -182,7 +191,7 @@ var DATA = ${JSON.stringify(DATA)};
     return '<div class="wrap" data-key="'+s.key+'"><div class="ctrl"><b>'+(i+1)+'. '+esc(s.basic.title)+'</b>'+
       '<span class="grp"><em>화살표</em>'+ctrlDirs('data-dir', dir)+'</span>'+
       '<span class="grp"><em>위치</em><button data-pos="left" class="'+(pos==='left'?'on':'')+'">왼쪽</button><button data-pos="right" class="'+(pos==='right'?'on':'')+'">오른쪽</button></span>'+
-      '<span class="grp"><button data-print>이 장만 인쇄</button><button data-reset>글자 초기화</button></span></div>'+
+      '<span class="grp"><button data-pdf>PDF 다운로드</button><button data-print>이 장만 인쇄</button><button data-reset>글자 초기화</button></span></div>'+
       '<section class="sign" style="--c:'+s.c+'" data-dir="'+dir+'" data-pos="'+pos+'">'+decor(s.key, s.c)+
       '<div class="top">'+ce(s.key,'path','span','path')+'<span class="chip">PROGRAMMING CLUB</span></div>'+
       '<div class="body"><div class="txt">'+ce(s.key,'step','div','step')+ce(s.key,'title','h1')+ce(s.key,'en','div','en')+ce(s.key,'desc','p')+'</div><div class="arrow">'+arrowSvg(s.c)+'</div></div>'+
@@ -194,7 +203,7 @@ var DATA = ${JSON.stringify(DATA)};
     var sc = 'combo-' + cb.id;
     var ctl = '<div class="ctrl"><b>이정표 '+(i+1)+'</b><div class="rowctl">'+DATA.SIGNS.map(function(s){ var r = cb.rows[s.key] || { on: false, dir: s.dir };
       return '<label><input type="checkbox" data-row="'+s.key+'" '+(r.on?'checked':'')+'>'+esc(s.basic.title)+' <select data-rowdir="'+s.key+'">'+DIRS.map(function(d){ return '<option value="'+d[0]+'" '+(d[0]===r.dir?'selected':'')+'>'+d[1]+'</option>'; }).join('')+'</select></label>'; }).join('')+'</div>'+
-      '<span class="grp"><button data-print>이 장만 인쇄</button>'+(i>0?'<button data-del>삭제</button>':'')+'</span></div>';
+      '<span class="grp"><button data-pdf>PDF 다운로드</button><button data-print>이 장만 인쇄</button>'+(i>0?'<button data-del>삭제</button>':'')+'</span></div>';
     var rows = on.map(function(s){ var r = cb.rows[s.key], rs = sc + ':' + s.key, right = /right/.test(r.dir);
       var ar = r.dir === 'none' ? '' : '<div class="par" data-dir="'+r.dir+'" style="width:calc(var(--u)*'+aw+');height:calc(var(--u)*'+aw+')"><svg viewBox="0 0 100 100"><path d="M8 37H50V14L93 50L50 86V63H8Z" fill="#1a0f4a"/></svg></div>';
       return '<div class="plate'+(right?' rt':'')+'" style="--c:'+s.c+';--tf:'+tf+';--ef:'+ef+';height:calc(var(--u)*'+h+')">'+ar+
@@ -218,6 +227,7 @@ var DATA = ${JSON.stringify(DATA)};
       w.querySelectorAll('[data-row]').forEach(function(x){ x.onchange = function(){ var r = cb.rows[x.dataset.row] || (cb.rows[x.dataset.row] = { dir: 'right' }); r.on = x.checked; save(); render(); }; });
       w.querySelectorAll('[data-rowdir]').forEach(function(x){ x.onchange = function(){ var r = cb.rows[x.dataset.rowdir] || (cb.rows[x.dataset.rowdir] = { on: true }); r.dir = x.value; save(); render(); }; });
       var del = w.querySelector('[data-del]'); if (del) del.onclick = function(){ S.combos = S.combos.filter(function(c){ return c !== cb; }); save(); render(); }; });
+    app.querySelectorAll('[data-pdf]').forEach(function(b){ b.onclick = function(){ var sg = b.closest('.wrap').querySelector('.sign'); exportPDF([sg], fileName(sg)); }; });
     app.querySelectorAll('[data-print]').forEach(function(b){ b.onclick = function(){ var w = b.closest('.wrap'); app.querySelectorAll('.wrap').forEach(function(x){ x.classList.toggle('printme', x === w); }); document.body.classList.add('only'); window.print(); }; });
     app.querySelectorAll('[contenteditable]').forEach(function(el){
       el.addEventListener('input', function(){ var sc = el.dataset.s; S.text[sc] = S.text[sc] || {}; S.text[sc][S.mode] = S.text[sc][S.mode] || {}; S.text[sc][S.mode][el.dataset.f] = el.innerText; save(); if (el.tagName === 'H1' || el.tagName === 'H2' || el.tagName === 'B' || el.classList.contains('en')) fit(el); });
@@ -228,6 +238,28 @@ var DATA = ${JSON.stringify(DATA)};
     while (el.scrollWidth > limit && size > 8) { size -= 1; el.style.fontSize = size + 'px'; } }
   function fitAll(){ app.querySelectorAll('.sign h1, .sign h2, .sign .txt .en, .pt b').forEach(fit);
     var w = app.querySelector('.wrap'); if (w) document.documentElement.style.setProperty('--fit', Math.min(1, w.clientWidth / w.querySelector('.sign').offsetWidth)); }
+  function fileName(sign){ var t = sign.querySelector('h1, h2, .pt b'); var n = sign.classList.contains('post') ? '이정표' : (t ? t.innerText.trim() : '안내판'); return '해원아케이드_' + n.replace(/[\\/:*?"<>|]/g, '') + '_' + S.paper + '.pdf'; }
+  async function exportPDF(signs, name){
+    if (!window.jspdf || !window.htmlToImage) { alert('PDF 라이브러리를 불러오지 못했어요. 인쇄 버튼 → PDF로 저장을 써 주세요.'); return; }
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    document.body.classList.add('exporting');
+    var busy = document.getElementById('busy');
+    try {
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+      var a3 = S.paper === 'A3', w = a3 ? 420 : 297, h = a3 ? 297 : 210;
+      var pdf = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: [w, h], compress: true });
+      for (var i = 0; i < signs.length; i++) {
+        busy.textContent = 'PDF 만드는 중... (' + (i + 1) + '/' + signs.length + ')';
+        var el = signs[i], px = el.offsetWidth, ratio = Math.min(4, 3300 / px);
+        var url = await window.htmlToImage.toJpeg(el, { quality: 0.93, pixelRatio: ratio, backgroundColor: '#1d0d55', cacheBust: false });
+        if (i > 0) pdf.addPage([w, h], 'landscape');
+        pdf.addImage(url, 'JPEG', 0, 0, w, h, undefined, 'FAST');
+      }
+      pdf.save(name);
+    } catch (e) { console.error(e); alert('PDF를 만들지 못했어요: ' + e.message + ' — 인쇄 버튼 → PDF로 저장을 써 주세요.'); }
+    finally { document.body.classList.remove('exporting'); busy.textContent = 'PDF 만드는 중...'; }
+  }
+  document.getElementById('pdfAll').onclick = function(){ exportPDF(Array.prototype.slice.call(app.querySelectorAll('.sign')), '해원아케이드_안내판_전체_' + S.paper + '.pdf'); };
   window.addEventListener('afterprint', function(){ document.body.classList.remove('only'); });
   document.getElementById('printAll').onclick = function(){ document.body.classList.remove('only'); window.print(); };
   document.getElementById('addCombo').onclick = function(){ S.combos.push({ id: 'c' + Date.now(), rows: { ticket: { on: true, dir: 'right' }, activity: { on: true, dir: 'right' }, pcspace: { on: false, dir: 'left' }, physical: { on: false, dir: 'up' }, snack: { on: false, dir: 'down' } } }); save(); render(); window.scrollTo(0, document.body.scrollHeight); };
