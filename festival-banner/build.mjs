@@ -1,7 +1,13 @@
 // 해원 아케이드 현수막/배너 생성기 v4 — node build.mjs → out/*.svg, *.pdf(실사이즈), *_미리보기.png
 const GAMES = ['RG BATTLE', 'DEFUSE IT!', 'SKY ACE: COMBAT', '1:1 SOCCER', '고요의 메아리', 'KEEPER CHALLENGE', 'REACTION KIT', 'TNT QUIZ'];
 const WHAT = '직접 만든 게임 · 아두이노 피지컬 · 액티비티 체험';
-const COIN = ['입장권 받기', '플레이', '코인 획득', '간식 교환'];
+const COIN = ['입장권 받기', '체험하기', '코인 적립', '간식 교환'];
+const ZONES = [
+  { k: 'ZONE 01', e: 'ACTIVITY', t: '액티비티', d: '컴퓨터실에서 즐기는 역동적인 체험' },
+  { k: 'ZONE 02', e: 'PC ROOM', t: 'PC방', d: '직접 만든 게임 · 프로그램 체험' },
+  { k: 'ZONE 03', e: 'PHYSICAL', t: '피지컬', d: '아두이노 작품을 손으로 플레이' },
+  { k: 'COIN', e: 'SNACK', t: '코인 → 간식 교환', d: '체험하고 모은 코인을 간식으로' },
+];
 
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
 import { createRequire } from 'module';
@@ -121,17 +127,22 @@ function wide() {
   s += hud(W - M, 113, 30, 'end');
   s += line(M, 150, W - M, 150, C.line, 2.5);
   // 타이틀
-  s += prompt(cx, 245, 36, 'middle');
-  s += glitchTitle(cx, 520, 300, '해원 아케이드', STRIPS);
-  s += T(cx, 600, 54, C.lime, 'H A E W O N   A R C A D E', { f: 'JB', w: 800, anchor: 'middle' });
+  s += prompt(cx, 205, 32, 'middle');
+  s += glitchTitle(cx, 440, 250, '해원 아케이드', STRIPS);
+  s += T(cx, 510, 44, C.lime, 'H A E W O N   A R C A D E', { f: 'JB', w: 800, anchor: 'middle' });
   // 픽셀 그래픽
-  s += sp('inv', 13, 1180, 300) + sp('coin', 10, 1330, 440) + sp('spark', 8, 1500, 250, .8) + sp('heart', 9, 1150, 470, .9);
-  s += sp('ghost', 10, 3520, 280) + sp('joy', 10, 3700, 430) + sp('spark', 8, 3460, 520, .8) + sp('inv', 7, 3760, 250, .9, { a: C.cyan });
-  s += corners(W, H, 40, 10, C.lime);
-  // 아래 작게: 뭐가 있는지
-  s += T(cx, 690, 42, C.text, WHAT, { w: 700, anchor: 'middle' });
-  s += T(cx, 748, 30, C.mute, span('GAMES  ', { fill: C.lime, f: 'JB', w: 800 }) + esc(GAMES.join(', ')) + ' 외 다수', { w: 500, anchor: 'middle', raw: true });
-  s += T(cx, 800, 30, C.mute, span('COIN  ', { fill: C.lime, f: 'JB', w: 800 }) + COIN.map((t, i) => esc(t) + (i < 3 ? span('  →  ', { fill: C.faint }) : '')).join('') + span('   ·   게임하고 코인 모아서 간식으로 바꿔가세요', { fill: C.mute }), { w: 500, anchor: 'middle', raw: true });
+  s += sp('inv', 11, 1310, 235) + sp('coin', 9, 1440, 365) + sp('spark', 7, 1580, 215, .8) + sp('heart', 8, 1290, 400, .9);
+  s += sp('ghost', 9, 3480, 228) + sp('joy', 9, 3650, 360) + sp('spark', 7, 3420, 430, .8) + sp('inv', 6, 3700, 215, .9, { a: C.cyan });
+  // 부스 구조 → 코인
+  const bw = 620, gap = 90, bx0 = cx - (4 * bw + 3 * gap) / 2, by = 596, bh = 150;
+  ZONES.forEach((z, i) => {
+    const x = bx0 + i * (bw + gap), last = i === 3;
+    s += `<rect x="${x}" y="${by}" width="${bw}" height="${bh}" rx="16" fill="${last ? C.lime : 'none'}" fill-opacity="${last ? 0.07 : 0}" stroke="${last ? C.lime : C.line}" stroke-width="3"/>`;
+    s += T(x + 36, by + 44, 22, C.lime, z.k, { f: 'JB', w: 800 }) + T(x + bw - 36, by + 44, 20, C.faint, z.e, { f: 'JB', w: 800, anchor: 'end' });
+    s += T(x + 36, by + 94, 40, C.text, z.t, { w: 800 }) + T(x + 36, by + 130, 24, C.mute, z.d, { w: 500 });
+    if (i < 3) s += T(x + bw + gap / 2, by + bh / 2 + 15, 44, i === 2 ? C.lime : C.faint, i === 2 ? '→' : '+', { f: 'JB', w: 800, anchor: 'middle' });
+  });
+  s += T(cx, 822, 26, C.mute, span('GAMES  ', { fill: C.lime, f: 'JB', w: 800 }) + esc(GAMES.join(', ')) + ' 외 다수', { w: 500, anchor: 'middle', raw: true });
   s += scan(W, H);
   return svgWrap(W, H, s);
 }
@@ -148,17 +159,26 @@ function tall() {
   s += T(cx, 772, 27, C.lime, 'H A E W O N  A R C A D E', { f: 'JB', w: 800, anchor: 'middle' });
   s += sp('inv', 5.5, 62, 360) + sp('ghost', 4, 492, 316) + sp('spark', 4, 520, 600, .8) + sp('spark', 4, 56, 640, .8);
   s += sp('heart', 5, 150, 820) + sp('coin', 5, 220, 815) + sp('inv', 5, 300, 822, 1, { a: C.cyan }) + sp('joy', 5, 375, 812);
-  s += codeBlock(M + 34, 930, 15, 27, CODE_L, 0.22);
-  // 아래: 내용
-  let y = 1180; s += line(M, y, W - M, y, C.line, 1.5);
-  s += T(cx, y + 60, 23, C.text, '직접 만든 게임 · 아두이노 피지컬', { w: 700, anchor: 'middle' }) + T(cx, y + 94, 23, C.text, '액티비티 체험 부스', { w: 700, anchor: 'middle' });
-  s += T(cx, y + 160, 15, C.lime, 'GAMES', { f: 'JB', w: 800, anchor: 'middle' });
-  s += T(cx, y + 190, 16, C.mute, GAMES.slice(0, 4).join(', ') + ',', { w: 500, anchor: 'middle' }) + T(cx, y + 216, 16, C.mute, GAMES.slice(4).join(', ') + ' 외 다수', { w: 500, anchor: 'middle' });
-  s += T(cx, y + 290, 15, C.lime, 'COIN SYSTEM', { f: 'JB', w: 800, anchor: 'middle' });
-  COIN.forEach((t, i) => { s += T(cx - 62, y + 330 + i * 34, 19, C.text, span(`0${i + 1}  `, { fill: C.lime, f: 'JB', w: 800 }) + esc(t), { w: 600, raw: true }); });
-  s += T(cx, y + 490, 15, C.mute, '게임하고 코인 모아서 간식으로 바꿔가세요', { w: 500, anchor: 'middle' });
+  // 부스 구조
+  s += T(cx, 935, 15, C.lime, 'BOOTH MAP', { f: 'JB', w: 800, anchor: 'middle', ls: 2 });
+  ZONES.slice(0, 3).forEach((z, i) => {
+    const y = 960 + i * 124;
+    s += `<rect x="${M}" y="${y}" width="${W - 2 * M}" height="108" rx="10" fill="none" stroke="${C.line}" stroke-width="2"/>`;
+    s += T(M + 22, y + 32, 13, C.lime, z.k, { f: 'JB', w: 800 }) + T(W - M - 22, y + 32, 12, C.faint, z.e, { f: 'JB', w: 800, anchor: 'end' });
+    s += T(M + 22, y + 67, 26, C.text, z.t, { w: 800 }) + T(M + 22, y + 92, 15, C.mute, z.d, { w: 500 });
+  });
+  s += T(cx, 1348, 22, C.lime, '↓', { f: 'JB', w: 800, anchor: 'middle' });
+  // 코인 시스템
+  const cy0 = 1368;
+  s += `<rect x="${M}" y="${cy0}" width="${W - 2 * M}" height="196" rx="10" fill="${C.lime}" fill-opacity=".07" stroke="${C.lime}" stroke-width="2"/>`;
+  s += T(M + 22, cy0 + 32, 13, C.lime, 'COIN SYSTEM', { f: 'JB', w: 800 }) + T(M + 22, cy0 + 68, 26, C.text, '코인 모아 간식 교환', { w: 800 });
+  COIN.forEach((t, i) => { const x = M + 22 + (i % 2) * 250, y = cy0 + 115 + Math.floor(i / 2) * 34; s += T(x, y, 17, C.text, span(`0${i + 1}  `, { fill: C.lime, f: 'JB', w: 800 }) + esc(t), { w: 600, raw: true }); });
+  s += T(M + 22, cy0 + 178, 13.5, C.mute, '체험할 때마다 운영진이 QR 스캔으로 코인 적립', { w: 500 });
+  // 게임
+  s += T(cx, 1610, 13, C.lime, 'GAMES', { f: 'JB', w: 800, anchor: 'middle', ls: 2 });
+  s += T(cx, 1638, 15, C.mute, GAMES.slice(0, 4).join(', ') + ',', { w: 500, anchor: 'middle' }) + T(cx, 1662, 15, C.mute, GAMES.slice(4).join(', ') + ' 외 다수', { w: 500, anchor: 'middle' });
   s += line(M, 1730, W - M, 1730, C.line, 1.5) + T(cx, 1764, 14, C.faint, '// UNITY · VIBE CODING · ARDUINO', { f: 'JB', w: 500, anchor: 'middle' });
-  s += corners(W, H, 16, 4, C.lime) + scan(W, H);
+  s += scan(W, H);
   return svgWrap(W, H, s);
 }
 
