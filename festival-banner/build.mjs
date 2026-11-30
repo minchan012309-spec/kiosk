@@ -76,7 +76,34 @@ const chip = (x, y, txt, size, anchor = 'start') => {
 };
 const coinFlow = (cx, y, size, anchor = 'middle') => T(cx, y, size, C.text, COIN.map((t, i) => span(`0${i + 1} `, { fill: C.lime, f: 'JB', w: 800 }) + span(t) + (i < 3 ? span('  →  ', { fill: C.faint }) : '')).join(''), { w: 600, anchor, raw: true });
 
-const defs = `<defs><radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${C.lime}" stop-opacity=".09"/><stop offset="1" stop-color="${C.lime}" stop-opacity="0"/></radialGradient></defs>`;
+// ---- 픽셀 스프라이트 ----
+function sprite(rows, pal, px, x, y, op = 1) {
+  let r = ''; rows.forEach((row, j) => [...row].forEach((ch, i) => { if (pal[ch]) r += `<rect x="${x + i * px}" y="${y + j * px}" width="${px + 0.4}" height="${px + 0.4}" fill="${pal[ch]}"/>`; }));
+  return `<g shape-rendering="crispEdges" opacity="${op}">${r}</g>`;
+}
+const SP = {
+  inv: ['..a.....a..', '...a...a...', '..aaaaaaa..', '.aa.aaa.aa.', 'aaaaaaaaaaa', 'a.aaaaaaa.a', 'a.a.....a.a', '...aa.aa...'],
+  ghost: ['....aaaaaa....', '..aaaaaaaaaa..', '.aaaaaaaaaaaa.', '.aawwaaaawwaa.', 'aawwwwaawwwwaa', 'aawwkkaawwkkaa', 'aaawwaaaawwaaa', 'aaaaaaaaaaaaaa', 'aaaaaaaaaaaaaa', 'aaaaaaaaaaaaaa', 'aa.aaa..aaa.aa', 'a...aa..aa...a'],
+  coin: ['...aaaaa...', '.aabbbbbaa.', '.abbwbbbba.', 'abbwbbkbbba', 'abbbbkkbbba', 'abbbbbkbbba', 'abbbbbkbbba', 'abbbbkkkbba', '.abbbbbbba.', '.aabbbbbaa.', '...aaaaa...'],
+  joy: ['...aaaa...', '..awaaaa..', '..aaaaaa..', '...aaaa...', '....gg....', '....gg....', '....gg....', 'kkkkkkkkkk', 'kbbbbbbbbk', 'kbyybbppbk', 'kkkkkkkkkk'],
+  heart: ['.aa.aa.', 'awaaaaa', 'aaaaaaa', '.aaaaa.', '..aaa..', '...a...'],
+  spark: ['..a..', '..a..', 'aaaaa', '..a..', '..a..'],
+};
+const pal = {
+  inv: { a: C.lime }, ghost: { a: C.pink, w: C.text, k: '#2b2bff' }, coin: { a: '#7fb800', b: C.lime, w: '#f4ffc8', k: '#3d5c00' },
+  joy: { a: C.pink, w: '#ffd0ea', g: C.mute, k: '#1a1f15', b: '#2d3524', y: C.lime, p: C.cyan }, heart: { a: C.pink, w: '#ffd0ea' }, spark: { a: C.text },
+};
+const sp = (n, px, x, y, op, p) => sprite(SP[n], p || pal[n], px, x, y, op);
+// 픽셀 꺾쇠 모서리
+function corners(W, H, m, px, c) {
+  const L = (x, y, sx, sy) => { let r = ''; for (let i = 0; i < 7; i++) r += `<rect x="${x + sx * i * px - (sx < 0 ? px : 0)}" y="${y - (sy < 0 ? px : 0)}" width="${px}" height="${px}" fill="${c}"/>`; for (let i = 1; i < 7; i++) r += `<rect x="${x - (sx < 0 ? px : 0)}" y="${y + sy * i * px - (sy < 0 ? px : 0)}" width="${px}" height="${px}" fill="${c}"/>`; return r; };
+  return `<g shape-rendering="crispEdges">${L(m, m, 1, 1) + L(W - m, m, -1, 1) + L(m, H - m, 1, -1) + L(W - m, H - m, -1, -1)}</g>`;
+}
+const scan = (W, H, gap) => `<rect width="${W}" height="${H}" fill="url(#scan)"/>`;
+const hud = (x, y, size, anchor) => T(x, y, size, C.mute, span('1UP ', { fill: C.pink }) + span('000000   ') + span('HI-SCORE ', { fill: C.lime }) + span('999999   ') + span('CREDIT ', { fill: C.cyan }) + span('00'), { f: 'JB', w: 800, anchor, raw: true });
+
+const defs = `<defs><radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${C.lime}" stop-opacity=".09"/><stop offset="1" stop-color="${C.lime}" stop-opacity="0"/></radialGradient>
+<pattern id="scan" width="10" height="6" patternUnits="userSpaceOnUse"><rect width="10" height="2" fill="#000" opacity=".28"/></pattern></defs>`;
 function svgWrap(W, H, body) {
   const ff = (n, f, w) => `@font-face{font-family:'${n}';font-weight:${w};src:url(data:font/woff2;base64,${font(f)}) format('woff2')}`;
   const css = [ff('PL', 'Paperlogy-4Regular.woff2', 400), ff('PL', 'Paperlogy-5Medium.woff2', 500), ff('PL', 'Paperlogy-6SemiBold.woff2', 600), ff('PL', 'Paperlogy-7Bold.woff2', 700), ff('PL', 'Paperlogy-8ExtraBold.woff2', 800), ff('PL', 'Paperlogy-9Black.woff2', 900),
@@ -91,16 +118,21 @@ function wide() {
   s += codeBlock(M + 80, 250, 30, 52, CODE_L, 0.22) + codeBlock(W - M - 820, 250, 30, 52, CODE_R, 0.22);
   // 상단: 프로그래밍부 정체성
   s += chip(M, 112, 'PROGRAMMING CLUB', 30) + T(M + 400, 113, 40, C.text, '해원고등학교 프로그래밍부', { w: 800 });
-  s += T(W - M, 113, 30, C.mute, '// made by students, for players', { f: 'JB', w: 500, anchor: 'end' });
+  s += hud(W - M, 113, 30, 'end');
   s += line(M, 150, W - M, 150, C.line, 2.5);
   // 타이틀
   s += prompt(cx, 245, 36, 'middle');
   s += glitchTitle(cx, 520, 300, '해원 아케이드', STRIPS);
   s += T(cx, 600, 54, C.lime, 'H A E W O N   A R C A D E', { f: 'JB', w: 800, anchor: 'middle' });
+  // 픽셀 그래픽
+  s += sp('inv', 13, 1180, 300) + sp('coin', 10, 1330, 440) + sp('spark', 8, 1500, 250, .8) + sp('heart', 9, 1150, 470, .9);
+  s += sp('ghost', 10, 3520, 280) + sp('joy', 10, 3700, 430) + sp('spark', 8, 3460, 520, .8) + sp('inv', 7, 3760, 250, .9, { a: C.cyan });
+  s += corners(W, H, 40, 10, C.lime);
   // 아래 작게: 뭐가 있는지
   s += T(cx, 690, 42, C.text, WHAT, { w: 700, anchor: 'middle' });
   s += T(cx, 748, 30, C.mute, span('GAMES  ', { fill: C.lime, f: 'JB', w: 800 }) + esc(GAMES.join(', ')) + ' 외 다수', { w: 500, anchor: 'middle', raw: true });
   s += T(cx, 800, 30, C.mute, span('COIN  ', { fill: C.lime, f: 'JB', w: 800 }) + COIN.map((t, i) => esc(t) + (i < 3 ? span('  →  ', { fill: C.faint }) : '')).join('') + span('   ·   게임하고 코인 모아서 간식으로 바꿔가세요', { fill: C.mute }), { w: 500, anchor: 'middle', raw: true });
+  s += scan(W, H);
   return svgWrap(W, H, s);
 }
 
@@ -109,12 +141,14 @@ function tall() {
   const W = 600, H = 1800, M = 46, cx = W / 2;
   let s = `<ellipse cx="${cx}" cy="560" rx="420" ry="420" fill="url(#glow)"/>`;
   s += chip(cx, 112, 'PROGRAMMING CLUB', 17, 'middle') + T(cx, 166, 28, C.text, '해원고등학교 프로그래밍부', { w: 800, anchor: 'middle' });
-  s += line(M, 205, W - M, 205, C.line, 1.5);
+  s += line(M, 205, W - M, 205, C.line, 1.5) + hud(cx, 245, 13.5, 'middle');
   s += T(cx, 300, 15, C.mute, span('C:\\HAEWON\\PROGRAMMING_CLUB', { fill: C.mute }) + span('>', { fill: C.lime }) + span(' run arcade.exe', { fill: C.text }), { f: 'JB', w: 500, anchor: 'middle', raw: true });
   s += glitchTitle(cx, 545, 205, '해원', STRIPS, false);
   s += glitchTitle(cx + 12, 690, 112, '아케이드', [[0, 0.45, 0], [0.45, 0.52, -0.04], [0.52, 1.1, 0]]);
-  s += T(cx, 770, 27, C.lime, 'H A E W O N  A R C A D E', { f: 'JB', w: 800, anchor: 'middle' });
-  s += codeBlock(M + 34, 880, 15, 27, CODE_L, 0.25);
+  s += T(cx, 772, 27, C.lime, 'H A E W O N  A R C A D E', { f: 'JB', w: 800, anchor: 'middle' });
+  s += sp('inv', 5.5, 62, 360) + sp('ghost', 4, 492, 316) + sp('spark', 4, 520, 600, .8) + sp('spark', 4, 56, 640, .8);
+  s += sp('heart', 5, 150, 820) + sp('coin', 5, 220, 815) + sp('inv', 5, 300, 822, 1, { a: C.cyan }) + sp('joy', 5, 375, 812);
+  s += codeBlock(M + 34, 930, 15, 27, CODE_L, 0.22);
   // 아래: 내용
   let y = 1180; s += line(M, y, W - M, y, C.line, 1.5);
   s += T(cx, y + 60, 23, C.text, '직접 만든 게임 · 아두이노 피지컬', { w: 700, anchor: 'middle' }) + T(cx, y + 94, 23, C.text, '액티비티 체험 부스', { w: 700, anchor: 'middle' });
@@ -124,6 +158,7 @@ function tall() {
   COIN.forEach((t, i) => { s += T(cx - 62, y + 330 + i * 34, 19, C.text, span(`0${i + 1}  `, { fill: C.lime, f: 'JB', w: 800 }) + esc(t), { w: 600, raw: true }); });
   s += T(cx, y + 490, 15, C.mute, '게임하고 코인 모아서 간식으로 바꿔가세요', { w: 500, anchor: 'middle' });
   s += line(M, 1730, W - M, 1730, C.line, 1.5) + T(cx, 1764, 14, C.faint, '// UNITY · VIBE CODING · ARDUINO', { f: 'JB', w: 500, anchor: 'middle' });
+  s += corners(W, H, 16, 4, C.lime) + scan(W, H);
   return svgWrap(W, H, s);
 }
 
