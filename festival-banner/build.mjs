@@ -3,10 +3,10 @@ const GAMES = ['RG BATTLE', 'DEFUSE IT!', 'SKY ACE: COMBAT', '1:1 SOCCER', '고�
 const WHAT = '직접 만든 게임 · 아두이노 피지컬 · 액티비티 체험';
 const COIN = ['입장권 받기', '체험하기', '코인 적립', '간식 교환'];
 const ZONES = [
-  { k: 'ZONE 01', f: 'C:\\ZONE_01\\activity.exe', t: '액티비티', d: '컴퓨터실에서 즐기는 역동적인 체험' },
-  { k: 'ZONE 02', f: 'C:\\ZONE_02\\pc_space.exe', t: 'PC SPACE', d: '직접 만든 게임 · 프로그램 체험' },
-  { k: 'ZONE 03', f: 'C:\\ZONE_03\\physical.exe', t: '피지컬', d: '아두이노 작품을 손으로 플레이' },
-  { k: 'COIN', f: 'C:\\COIN\\snack_exchange.exe', t: '코인 → 간식 교환', d: '체험하고 모은 코인을 간식으로' },
+  { k: 'ZONE 01', f: 'C:\\ZONE_01\\activity.exe', c: '#4fe3ff', t: '액티비티', d: '컴퓨터실에서 즐기는 역동적인 체험' },
+  { k: 'ZONE 02', f: 'C:\\ZONE_02\\pc_space.exe', c: '#ff4fb3', t: 'PC SPACE', d: '직접 만든 게임 · 프로그램 체험' },
+  { k: 'ZONE 03', f: 'C:\\ZONE_03\\physical.exe', c: '#ffd84a', t: '피지컬', d: '아두이노 작품을 손으로 플레이' },
+  { k: 'COIN', f: 'C:\\COIN\\snack_exchange.exe', c: '#c6ff3a', t: '코인 → 간식 교환', d: '체험하고 모은 코인을 간식으로' },
 ];
 
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
@@ -16,7 +16,7 @@ const { chromium } = require('playwright');
 const here = path.dirname(fileURLToPath(import.meta.url));
 const out = path.join(here, 'out'); fs.mkdirSync(out, { recursive: true });
 const font = f => fs.readFileSync(path.join(here, 'fonts', f)).toString('base64');
-const C = { bg: '#0a0c09', lime: '#c6ff3a', pink: '#ff4fb3', cyan: '#4fd8ff', text: '#f1f5ea', mute: '#8d977f', faint: '#3c4434', line: '#232a1d' };
+const C = { bg: '#170b45', lime: '#c6ff3a', pink: '#ff4fb3', cyan: '#4fe3ff', gold: '#ffd84a', text: '#ffffff', mute: '#c3baf0', faint: '#6e5fb8', line: '#3d2d86' };
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 function T(x, y, size, fill, txt, o = {}) {
@@ -109,12 +109,12 @@ const scan = (W, H, gap) => `<rect width="${W}" height="${H}" fill="url(#scan)"/
 const hud = (x, y, size, anchor) => T(x, y, size, C.mute, span('1UP ', { fill: C.pink }) + span('000000   ') + span('HI-SCORE ', { fill: C.lime }) + span('999999   ') + span('CREDIT ', { fill: C.cyan }) + span('00'), { f: 'JB', w: 800, anchor, raw: true });
 
 // ---- 세기말 윈도우 창 ----
-function win(x, y, w, h, title, tb, accent) {
-  const bc = accent ? C.lime : C.line, k = tb / 34;
-  let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${6 * k}" fill="${accent ? C.lime : '#0d100b'}" fill-opacity="${accent ? 0.06 : 1}" stroke="${bc}" stroke-width="${3 * k}"/>`;
-  s += `<path d="M${x} ${y + 6 * k}a${6 * k} ${6 * k} 0 0 1 ${6 * k} ${-6 * k}h${w - 12 * k}a${6 * k} ${6 * k} 0 0 1 ${6 * k} ${6 * k}v${tb - 6 * k}h${-w}z" fill="${accent ? C.lime : '#1a2114'}"/>`;
-  s += T(x + 14 * k, y + tb * 0.68, tb * 0.5, accent ? C.bg : C.mute, title, { f: 'JB', w: 800 });
-  const bs = tb * 0.5, by = y + (tb - bs) / 2, fg = accent ? C.bg : C.mute;
+function win(x, y, w, h, title, tb, accent, col = C.lime) {
+  const bc = col, k = tb / 34;
+  let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${6 * k}" fill="${col}" fill-opacity="${accent ? 0.05 : 0.08}" stroke="${bc}" stroke-width="${(accent ? 4 : 3) * k}"/>`;
+  s += `<path d="M${x} ${y + 6 * k}a${6 * k} ${6 * k} 0 0 1 ${6 * k} ${-6 * k}h${w - 12 * k}a${6 * k} ${6 * k} 0 0 1 ${6 * k} ${6 * k}v${tb - 6 * k}h${-w}z" fill="${col}"/>`;
+  s += T(x + 14 * k, y + tb * 0.68, tb * 0.5, C.bg, title, { f: 'JB', w: 800 });
+  const bs = tb * 0.5, by = y + (tb - bs) / 2, fg = C.bg;
   [2, 1, 0].forEach((i, n) => { const bx = x + w - 12 * k - (n + 1) * (bs + 6 * k);
     s += `<rect x="${bx}" y="${by}" width="${bs}" height="${bs}" fill="none" stroke="${fg}" stroke-width="${2 * k}"/>`;
     if (i === 0) s += line(bx + bs * 0.25, by + bs * 0.72, bx + bs * 0.75, by + bs * 0.72, fg, 2.4 * k);
@@ -133,14 +133,19 @@ function loading(cx, y, size, n = 22, fill = 21) {
 }
 const star4 = (cx, cy, r, c, op = 1) => `<path d="M${cx} ${cy - r}C${cx + r * 0.12} ${cy - r * 0.12} ${cx + r * 0.12} ${cy - r * 0.12} ${cx + r} ${cy}C${cx + r * 0.12} ${cy + r * 0.12} ${cx + r * 0.12} ${cy + r * 0.12} ${cx} ${cy + r}C${cx - r * 0.12} ${cy + r * 0.12} ${cx - r * 0.12} ${cy + r * 0.12} ${cx - r} ${cy}C${cx - r * 0.12} ${cy - r * 0.12} ${cx - r * 0.12} ${cy - r * 0.12} ${cx} ${cy - r}Z" fill="${c}" opacity="${op}"/>`;
 
-const defs = `<defs><radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${C.lime}" stop-opacity=".09"/><stop offset="1" stop-color="${C.lime}" stop-opacity="0"/></radialGradient>
+const defs = `<defs><radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#b98cff" stop-opacity=".22"/><stop offset="1" stop-color="${C.lime}" stop-opacity="0"/></radialGradient>
 <linearGradient id="holo" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${C.cyan}"/><stop offset=".35" stop-color="#b8a6ff"/><stop offset=".65" stop-color="${C.pink}"/><stop offset="1" stop-color="${C.lime}"/></linearGradient>
-<pattern id="scan" width="10" height="6" patternUnits="userSpaceOnUse"><rect width="10" height="2" fill="#000" opacity=".28"/></pattern></defs>`;
+<linearGradient id="bgG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d0d55"/><stop offset=".6" stop-color="#2a0f63"/><stop offset="1" stop-color="#3a1070"/></linearGradient>
+<radialGradient id="gP"><stop offset="0" stop-color="${C.pink}" stop-opacity=".30"/><stop offset="1" stop-color="${C.pink}" stop-opacity="0"/></radialGradient>
+<radialGradient id="gC"><stop offset="0" stop-color="${C.cyan}" stop-opacity=".22"/><stop offset="1" stop-color="${C.cyan}" stop-opacity="0"/></radialGradient>
+<pattern id="gridW" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M100 0H0V100" fill="none" stroke="#ffffff" stroke-opacity=".05" stroke-width="2"/></pattern>
+<pattern id="gridT" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#ffffff" stroke-opacity=".05" stroke-width="1"/></pattern>
+<pattern id="scan" width="10" height="6" patternUnits="userSpaceOnUse"><rect width="10" height="2" fill="#000" opacity=".14"/></pattern></defs>`;
 function svgWrap(W, H, body) {
   const ff = (n, f, w) => `@font-face{font-family:'${n}';font-weight:${w};src:url(data:font/woff2;base64,${font(f)}) format('woff2')}`;
   const css = [ff('PL', 'Paperlogy-4Regular.woff2', 400), ff('PL', 'Paperlogy-5Medium.woff2', 500), ff('PL', 'Paperlogy-6SemiBold.woff2', 600), ff('PL', 'Paperlogy-7Bold.woff2', 700), ff('PL', 'Paperlogy-8ExtraBold.woff2', 800), ff('PL', 'Paperlogy-9Black.woff2', 900),
     ff('JB', 'jetbrains-mono-latin-500-normal.woff2', 500), ff('JB', 'jetbrains-mono-latin-800-normal.woff2', 800), 'text{white-space:pre}'].join('\n');
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}"><style>${css}</style>${defs}<rect width="${W}" height="${H}" fill="${C.bg}"/>${body}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}"><style>${css}</style>${defs}<rect width="${W}" height="${H}" fill="url(#bgG)"/><ellipse cx="${W * 0.18}" cy="${H * 0.95}" rx="${Math.max(W, H) * 0.45}" ry="${Math.max(W, H) * 0.3}" fill="url(#gP)"/><ellipse cx="${W * 0.85}" cy="${H * 0.08}" rx="${Math.max(W, H) * 0.42}" ry="${Math.max(W, H) * 0.28}" fill="url(#gC)"/><rect width="${W}" height="${H}" fill="url(#grid${W > H ? 'W' : 'T'})"/>${body}</svg>`;
 }
 
 // ================= 현수막 5000 x 900 =================
@@ -165,7 +170,7 @@ function wide() {
   const bw = 620, gap = 90, bx0 = cx - (4 * bw + 3 * gap) / 2, by = 580, bh = 182, tb = 36;
   ZONES.forEach((z, i) => {
     const x = bx0 + i * (bw + gap), last = i === 3;
-    s += win(x, by, bw, bh, z.f, tb, last);
+    s += win(x, by, bw, bh, z.f, tb, last, z.c);
     s += T(x + 30, by + tb + 66, 40, C.text, z.t, { w: 800 }) + T(x + 30, by + tb + 110, 24, C.mute, z.d, { w: 500 });
     if (i < 3) s += T(x + bw + gap / 2, by + bh / 2 + 28, 44, i === 2 ? C.lime : C.faint, i === 2 ? '→' : '+', { f: 'JB', w: 800, anchor: 'middle' });
   });
@@ -191,12 +196,12 @@ function tall() {
   s += T(cx, 962, 14, C.lime, 'BOOTH MAP', { f: 'JB', w: 800, anchor: 'middle', ls: 2 });
   ZONES.slice(0, 3).forEach((z, i) => {
     const y = 982 + i * 128, tb = 24;
-    s += win(M, y, W - 2 * M, 116, z.f, tb, false);
+    s += win(M, y, W - 2 * M, 116, z.f, tb, false, z.c);
     s += T(M + 20, y + tb + 42, 25, C.text, z.t, { w: 800 }) + T(M + 20, y + tb + 72, 15, C.mute, z.d, { w: 500 });
   });
   s += T(cx, 1390, 20, C.lime, '↓', { f: 'JB', w: 800, anchor: 'middle' });
   const cy0 = 1404, tb = 24;
-  s += win(M, cy0, W - 2 * M, 200, 'C:\\COIN\\snack_exchange.exe', tb, true);
+  s += win(M, cy0, W - 2 * M, 200, 'C:\\COIN\\snack_exchange.exe', tb, true, C.lime);
   s += T(M + 20, cy0 + tb + 42, 25, C.text, '코인 모아 간식 교환', { w: 800 });
   COIN.forEach((t, i) => { const x = M + 20 + (i % 2) * 250, y = cy0 + tb + 84 + Math.floor(i / 2) * 32; s += T(x, y, 16.5, C.text, span(`0${i + 1}  `, { fill: C.lime, f: 'JB', w: 800 }) + esc(t), { w: 600, raw: true }); });
   s += T(M + 20, cy0 + tb + 158, 13.5, C.mute, '체험할 때마다 운영진이 QR 스캔으로 코인 적립', { w: 500 });
