@@ -276,7 +276,10 @@ function wide() {
   s += cursorArrow(dx + dw / 2 + 40, dy + 40 + 330, 70, -8);
   s += sp('ghost', 8, 4760, 180) + floppy(4700, 560, 120, C.cyan, 'COIN.DAT', 10) + star4(3720, 220, 26, C.text, .9) + star4(3760, 650, 14, C.lime);
   // 하단 작업표시줄 = 부스 구조
-  s += taskbar(M, 770, W - 2 * M, 84, 1, TABS, '12:00 PM');
+  { const gap = 24, tw = (W - 2 * M - 3 * gap) / 4, ty = 778, th = 70;
+    TABS.forEach((t, i) => { const tx = M + i * (tw + gap);
+      s += glass(tx, ty, tw, th, 8, t.c, t.on, 3) + R(tx + 26, ty + th / 2 - 10, 20, 20, t.on ? '#1a0f4a' : t.c) +
+        T(tx + 64, ty + th / 2 + 11, 31, t.on ? '#1a0f4a' : C.text, t.t, { w: 800 }) + T(tx + tw - 26, ty + th / 2 + 9, 22, t.on ? '#1a0f4a' : t.c, t.e, { f: 'JB', w: 800, anchor: 'end' }); }); }
   s += scan(W, H);
   return svgWrap(W, H, s);
 }
@@ -344,12 +347,7 @@ const STEPS_D = [
 ];
 const ZC = [C.cyan, C.pink, C.gold, C.lime];
 const head = (cx, y) => chip(cx, y, 'PROGRAMMING CLUB', 13, 'middle') + T(cx, y + 36, 21, C.text, '해원고등학교 프로그래밍부', { w: 800, anchor: 'middle' });
-function miniBar(y, msg) {
-  const th = 30; let s = `<rect x="${PM}" y="${y}" width="${PW - 2 * PM}" height="${th}" rx="4" fill="#24125e" stroke="#4b36a8" stroke-width="1.6"/>`;
-  s += `<rect x="${PM + 4}" y="${y + 4}" width="70" height="${th - 8}" rx="3" fill="${C.lime}"/>` + sprite(['aa.bb', 'aa.bb', '.....', 'cc.dd', 'cc.dd'], { a: C.pink, b: C.cyan, c: C.gold, d: '#1a0f4a' }, 2.2, PM + 11, y + 9.5) + T(PM + 28, y + 20, 11, '#1a0f4a', 'START', { f: 'JB', w: 800 });
-  s += T(PW / 2 + 30, y + 19.5, 9, C.mute, msg, { f: 'JB', w: 500, anchor: 'middle' }) + T(PW - PM - 10, y + 20, 10, C.mute, '12:00', { f: 'JB', w: 800, anchor: 'end' });
-  return s;
-}
+function miniBar(y, msg) { return T(PW / 2, y + 22, 9, C.faint, msg, { f: 'JB', w: 500, anchor: 'middle' }); }
 const secLabel = (x, y, en, ko, anchor = 'start') => T(x, y, 11, C.lime, span(en + '  ', { f: 'JB', w: 800 }) + span(ko, { fill: C.text, w: 800, f: 'PL' }), { raw: true, anchor, f: 'JB', w: 800 });
 function zoneTabs(y, h, gap, fs) {
   let s = ''; const bw = (PW - 2 * PM - gap) / 2;
