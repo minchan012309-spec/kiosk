@@ -142,11 +142,11 @@ const defs = `<defs><radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offse
 <pattern id="gridT" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#ffffff" stroke-opacity=".05" stroke-width="1"/></pattern>
 <linearGradient id="bar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a1fb8"/><stop offset=".6" stop-color="#ff4fb3"/><stop offset="1" stop-color="#ffa64f"/></linearGradient>
 <pattern id="scan" width="10" height="6" patternUnits="userSpaceOnUse"><rect width="10" height="2" fill="#000" opacity=".14"/></pattern></defs>`;
-function svgWrap(W, H, body) {
+function svgWrap(W, H, body, pw = W, ph = H) {
   const ff = (n, f, w) => `@font-face{font-family:'${n}';font-weight:${w};src:url(data:font/woff2;base64,${font(f)}) format('woff2')}`;
   const css = [ff('PL', 'Paperlogy-4Regular.woff2', 400), ff('PL', 'Paperlogy-5Medium.woff2', 500), ff('PL', 'Paperlogy-6SemiBold.woff2', 600), ff('PL', 'Paperlogy-7Bold.woff2', 700), ff('PL', 'Paperlogy-8ExtraBold.woff2', 800), ff('PL', 'Paperlogy-9Black.woff2', 900),
     ff('JB', 'jetbrains-mono-latin-500-normal.woff2', 500), ff('JB', 'jetbrains-mono-latin-800-normal.woff2', 800), 'text{white-space:pre}'].join('\n');
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}"><style>${css}</style>${defs}<rect width="${W}" height="${H}" fill="url(#bgG)"/><ellipse cx="${W * 0.18}" cy="${H * 0.95}" rx="${Math.max(W, H) * 0.45}" ry="${Math.max(W, H) * 0.3}" fill="url(#gP)"/><ellipse cx="${W * 0.85}" cy="${H * 0.08}" rx="${Math.max(W, H) * 0.42}" ry="${Math.max(W, H) * 0.28}" fill="url(#gC)"/><rect width="${W}" height="${H}" fill="url(#grid${W > H ? 'W' : 'T'})"/>${body}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${pw}mm" height="${ph}mm" viewBox="0 0 ${W} ${H}"><style>${css}</style>${defs}<rect width="${W}" height="${H}" fill="url(#bgG)"/><ellipse cx="${W * 0.18}" cy="${H * 0.95}" rx="${Math.max(W, H) * 0.45}" ry="${Math.max(W, H) * 0.3}" fill="url(#gP)"/><ellipse cx="${W * 0.85}" cy="${H * 0.08}" rx="${Math.max(W, H) * 0.42}" ry="${Math.max(W, H) * 0.28}" fill="url(#gC)"/><rect width="${W}" height="${H}" fill="url(#grid${W > H ? 'W' : 'T'})"/>${body}</svg>`;
 }
 
 // ================= 그래픽 컴포넌트 =================
@@ -313,7 +313,162 @@ function tall() {
   return svgWrap(W, H, s);
 }
 
-const jobs = { 'haewon-arcade_현수막_5000x900mm': [wide(), 5000, 900], 'haewon-arcade_배너_600x1800mm': [tall(), 600, 1800] };
+
+// ================= 포스터 (A4 / A3 · 진지 / 병맛) =================
+const PW = 600, PH = 848.5, PM = 40;
+const GAMES_D = [
+  ['RG BATTLE', '2인 리듬 배틀', '손가락 근육 강제 운동'], ['DEFUSE IT!', '제한시간 폭탄 해제', '무슨 선 자를지 멘붕 옴'],
+  ['SKY ACE: COMBAT', '전투기 공중전 슈팅', '비행기 타고 맞다이'], ['1:1 SOCCER', '친구와 축구 한 판', '우정 파괴 주의'],
+  ['고요의 메아리', '1인칭 생존 공포', '진짜 무서움 (경고함)'], ['KEEPER CHALLENGE', '랜덤 슛 막아내기', '다 막으면 국대'],
+  ['REACTION KIT', '반응속도 한계 도전', '내 반응속도 인증 가능'], ['TNT QUIZ', '터지기 전에 정답!', '틀리면 펑'],
+];
+const ZONES_D = [
+  { e: 'ZONE 01', f: 'activity.exe', c: C.cyan, t: '액티비티', d: ['컴퓨터실에서 즐기는', '역동적인 체험'], fun: ['컴퓨터실에서', '땀 흘리는 거 실화?'] },
+  { e: 'ZONE 02', f: 'pc_space.exe', c: C.pink, t: 'PC SPACE', d: ['직접 만든 게임과', '프로그램 체험'], fun: ['학교 컴퓨터로', '합법적으로 게임함'] },
+  { e: 'ZONE 03', f: 'physical.exe', c: C.gold, t: 'PHYSICAL', d: ['아두이노 작품을', '손으로 플레이'], fun: ['버튼 연타 가능', '(부수면 안 됨)'] },
+];
+const STEPS_D = [
+  ['입장권 받기', ['입구 키오스크에서', 'QR 입장권 + 기본 코인'], ['입장권 받음', '(공짜 코인도 줌)']],
+  ['체험하기', ['액티비티 · PC SPACE', '· 피지컬 자유 이동'], ['겜함', '(공부 아님)']],
+  ['코인 적립', ['미션 성공하면', '운영진이 QR 스캔'], ['코인 받음', '(잘하면 더 줌)']],
+  ['간식 교환', ['환전소에서 코인으로', '간식 교환 · 입장권 반납'], ['과자 먹음', '→ 개이득']],
+];
+const ZC = [C.cyan, C.pink, C.gold, C.lime];
+const head = (cx, y) => chip(cx, y, 'PROGRAMMING CLUB', 13, 'middle') + T(cx, y + 36, 21, C.text, '해원고등학교 프로그래밍부', { w: 800, anchor: 'middle' });
+function miniBar(y, msg) {
+  const th = 30; let s = `<rect x="${PM}" y="${y}" width="${PW - 2 * PM}" height="${th}" rx="4" fill="#24125e" stroke="#4b36a8" stroke-width="1.6"/>`;
+  s += `<rect x="${PM + 4}" y="${y + 4}" width="70" height="${th - 8}" rx="3" fill="${C.lime}"/>` + sprite(['aa.bb', 'aa.bb', '.....', 'cc.dd', 'cc.dd'], { a: C.pink, b: C.cyan, c: C.gold, d: '#1a0f4a' }, 2.2, PM + 11, y + 9.5) + T(PM + 28, y + 20, 11, '#1a0f4a', 'START', { f: 'JB', w: 800 });
+  s += T(PW / 2 + 30, y + 19.5, 9, C.mute, msg, { f: 'JB', w: 500, anchor: 'middle' }) + T(PW - PM - 10, y + 20, 10, C.mute, '12:00', { f: 'JB', w: 800, anchor: 'end' });
+  return s;
+}
+const secLabel = (x, y, en, ko, anchor = 'start') => T(x, y, 11, C.lime, span(en + '  ', { f: 'JB', w: 800 }) + span(ko, { fill: C.text, w: 800 }), { raw: true, anchor, f: 'JB', w: 800 });
+function zoneTabs(y, h, gap, fs) {
+  let s = ''; const bw = (PW - 2 * PM - gap) / 2;
+  TABS.forEach((t, i) => { const x = PM + (i % 2) * (bw + gap), yy = y + Math.floor(i / 2) * (h + gap * 0.8);
+    s += `<rect x="${x}" y="${yy}" width="${bw}" height="${h}" rx="5" fill="${t.c}" fill-opacity="${t.on ? 0.95 : 0.14}" stroke="${t.c}" stroke-width="1.8"/>`;
+    s += R(x + 11, yy + h / 2 - 5, 10, 10, t.on ? '#1a0f4a' : t.c) + T(x + 30, yy + h / 2 + fs * 0.36, fs, t.on ? '#1a0f4a' : C.text, t.t, { w: 800 }) + T(x + bw - 11, yy + h / 2 + 3.5, 9.5, t.on ? '#1a0f4a' : t.c, t.e, { f: 'JB', w: 800, anchor: 'end' }); });
+  return s;
+}
+// 작은 윈도우 카드 (제목표시줄 + 내용)
+function card(x, y, w, h, title, col, body) {
+  return win(x, y, w, h, title, 17, false, col) + body(x, y + 17);
+}
+function btn(x, y, w, h, label, fill, fs) {
+  return `<rect x="${x + 3}" y="${y + 3}" width="${w}" height="${h}" rx="4" fill="#1a0f4a"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${fill}" stroke="#1a0f4a" stroke-width="2.4"/>` + T(x + w / 2, y + h / 2 + fs * 0.36, fs, '#1a0f4a', label, { w: 800, anchor: 'middle' });
+}
+function bubble(x, y, w, h, tx, lines, fs, fill = '#fff') {
+  let s = `<path d="M${x + 8} ${y}H${x + w - 8}Q${x + w} ${y} ${x + w} ${y + 8}V${y + h - 8}Q${x + w} ${y + h} ${x + w - 8} ${y + h}H${tx + 14}L${tx - 6} ${y + h + 18}L${tx} ${y + h}H${x + 8}Q${x} ${y + h} ${x} ${y + h - 8}V${y + 8}Q${x} ${y} ${x + 8} ${y}Z" fill="${fill}" stroke="#1a0f4a" stroke-width="2.6"/>`;
+  lines.forEach((l, i) => { s += T(x + w / 2, y + h / 2 + fs * 0.36 + (i - (lines.length - 1) / 2) * fs * 1.25, fs, '#1a0f4a', l, { w: 900, anchor: 'middle' }); });
+  return s;
+}
+const warn = (x, y, px) => { const w = px * 10, h = px * 9; return `<path d="M${x + w / 2} ${y}L${x + w} ${y + h}H${x}Z" fill="${C.gold}" stroke="#1a0f4a" stroke-width="${px * 0.9}" stroke-linejoin="round"/>` + T(x + w / 2, y + h * 0.9, h * 0.72, '#1a0f4a', '!', { w: 900, anchor: 'middle' }); };
+
+function posterSerious(a3) {
+  const W = PW, H = PH, cx = W / 2; let s = '';
+  if (!a3) {
+    s += floor(W, 600, H, cx, C.cyan) + `<ellipse cx="${cx}" cy="300" rx="400" ry="260" fill="url(#glow)"/>`;
+    s += head(cx, 62) + line(PM, 122, W - PM, 122, C.line, 1.3);
+    s += T(cx, 152, 12, C.mute, span('C:\\HAEWON\\PROGRAMMING_CLUB', { fill: C.mute }) + span('>', { fill: C.lime }) + span(' run arcade.exe', { fill: C.text }), { f: 'JB', w: 500, anchor: 'middle', raw: true });
+    s += glitchTitle(cx, 300, 150, '해원', STRIPS, false) + glitchTitle(cx + 10, 398, 80, '아케이드', [[0, 0.45, 0], [0.45, 0.52, -0.04], [0.52, 1.1, 0]]);
+    s += T(cx, 446, 20, 'url(#holo)', 'H A E W O N  A R C A D E', { f: 'JB', w: 800, anchor: 'middle' });
+    s += sp('inv', 4.5, 58, 200) + sp('ghost', 3.6, 492, 176) + star4(540, 400, 12, C.text, .9) + star4(62, 420, 9, C.text, .9);
+    s += crt(cx, 472, 220);
+    s += floppy(70, 590, 64, C.pink, 'GAME.EXE', -14) + floppy(462, 606, 58, C.gold, 'ARDUINO', 12) + star4(490, 500, 12, C.text, .9) + sp('coin', 3.4, 96, 500);
+    s += loading(cx, 690, 9.5, 16, 15);
+    s += zoneTabs(706, 32, 10, 14);
+    s += T(cx, 800, 12, C.text, span('COIN  ', { fill: C.lime, f: 'JB', w: 800 }) + '입장권 받기 → 체험하기 → 코인 적립 → 간식 교환', { w: 700, anchor: 'middle', raw: true });
+    s += miniBar(812, '© 1999–2026 HAEWON PROGRAMMING CLUB');
+  } else {
+    s += `<ellipse cx="420" cy="200" rx="330" ry="220" fill="url(#glow)"/>`;
+    s += chip(PM, 54, 'PROGRAMMING CLUB', 12) + T(PM + 172, 55, 17, C.text, '해원고등학교 프로그래밍부', { w: 800 });
+    s += line(PM, 74, W - PM, 74, C.line, 1.2);
+    s += T(PM, 108, 10.5, C.mute, span('C:\\HAEWON\\PROGRAMMING_CLUB', { fill: C.mute }) + span('>', { fill: C.lime }) + span(' run arcade.exe', { fill: C.text }), { f: 'JB', w: 500, raw: true });
+    s += glitchTitle(PM + 128, 238, 132, '해원', STRIPS, false) + glitchTitle(PM + 138, 318, 70, '아케이드', [[0, 0.45, 0], [0.45, 0.52, -0.04], [0.52, 1.1, 0]]);
+    s += T(PM, 358, 17.5, 'url(#holo)', 'H A E W O N  A R C A D E', { f: 'JB', w: 800 });
+    s += crt(452, 104, 236) + floppy(352, 252, 50, C.pink, 'GAME.EXE', -14) + floppy(548, 258, 44, C.gold, 'ARDUINO', 12) + star4(345, 128, 12, C.text, .9);
+    s += loading(452, 368, 8.5, 14, 13);
+    s += T(PM, 396, 13, C.text, '직접 만든 게임 · 아두이노 피지컬 · 액티비티를 체험하고, 코인을 모아 간식으로 바꿔가는 부스', { w: 600 });
+    // HOW TO PLAY
+    s += secLabel(PM, 434, 'HOW TO PLAY', '이용 방법');
+    const sw = (W - 2 * PM - 30) / 4;
+    STEPS_D.forEach(([t, d], i) => { const x = PM + i * (sw + 10);
+      s += card(x, 444, sw, 96, `STEP_0${i + 1}.exe`, ZC[i], (x0, y0) => T(x0 + 10, y0 + 26, 9, ZC[i], `STEP 0${i + 1}`, { f: 'JB', w: 800 }) + T(x0 + 10, y0 + 46, 15, C.text, t, { w: 800 }) + T(x0 + 10, y0 + 62, 9.2, C.mute, d[0], { w: 500 }) + T(x0 + 10, y0 + 74, 9.2, C.mute, d[1], { w: 500 }));
+      if (i < 3) s += T(x + sw + 5, 498, 12, C.lime, '›', { f: 'JB', w: 800, anchor: 'middle' }); });
+    // BOOTH MAP
+    s += secLabel(PM, 572, 'BOOTH MAP', '체험 존');
+    const zw = (W - 2 * PM - 20) / 3;
+    ZONES_D.forEach((z, i) => { const x = PM + i * (zw + 10);
+      s += card(x, 582, zw, 82, z.f, z.c, (x0, y0) => T(x0 + 10, y0 + 24, 9, z.c, z.e, { f: 'JB', w: 800 }) + T(x0 + 10, y0 + 43, 15, C.text, z.t, { w: 800 }) + T(x0 + 10, y0 + 58, 9.5, C.mute, z.d.join(' '), { w: 500 })); });
+    // GAME LIST
+    s += secLabel(PM, 696, 'GAME LIST', '플레이 가능한 작품');
+    GAMES_D.forEach(([t, d], i) => { const x = PM + (i % 2) * 265, y = 718 + Math.floor(i / 2) * 19;
+      s += T(x, y, 9.5, C.lime, String(i + 1).padStart(2, '0'), { f: 'JB', w: 800 }) + T(x + 20, y, 11.5, C.text, t, { w: 800 }) + T(x + 250, y, 9.5, C.mute, d, { w: 500, anchor: 'end' }); });
+    s += T(cx, 806, 10.5, C.mute, span('RANKING  ', { fill: C.pink, f: 'JB', w: 800 }) + '코인 실시간 랭킹 보드 운영 중 · 그 외 유니티 · 바이브코딩 · 아두이노 작품 다수', { w: 600, anchor: 'middle', raw: true });
+    s += miniBar(814, '© 1999–2026 HAEWON PROGRAMMING CLUB');
+  }
+  return svgWrap(W, H, s + scan(W, H), a3 ? 297 : 210, a3 ? 420 : 297);
+}
+
+function posterFun(a3) {
+  const W = PW, H = PH, cx = W / 2; let s = `<ellipse cx="${cx}" cy="420" rx="420" ry="360" fill="url(#glow)"/>`;
+  s += head(cx, 54) + line(PM, 112, W - PM, 112, C.line, 1.3);
+  if (!a3) {
+    // 큰 에러창
+    s += dialog(PM, 134, W - 2 * PM, 262, 'system_error.exe', 0.6, (x, y) => {
+      let b = warn(x + 24, y + 26, 7.5);
+      b += T(x + 120, y + 62, 32, '#1a0f4a', '프로그래밍부가', { w: 900 }) + T(x + 120, y + 102, 32, '#1a0f4a', '게임을 만들어버렸다', { w: 900 });
+      b += T(x + 120, y + 128, 12, '#5b4c9a', '이 사실을 안 사람은 반드시 놀러와야 합니다 (진짜임)', { w: 600 });
+      b += btn(x + 120, y + 156, 150, 40, '놀러가기', C.lime, 15) + btn(x + 286, y + 156, 170, 40, '무조건 놀러가기', C.pink, 15);
+      return b;
+    });
+    s += cursorArrow(PM + 410, 352, 32, -8);
+    s += `<g transform="rotate(-5 ${cx} 470)">` + glitchTitle(cx, 492, 74, '해원 아케이드', STRIPS) + T(cx, 528, 17, 'url(#holo)', 'H A E W O N  A R C A D E', { f: 'JB', w: 800, anchor: 'middle' }) + '</g>';
+    s += star4(64, 450, 12, C.text, .9) + star4(546, 520, 14, C.text, .9) + sp('inv', 4, 520, 420);
+    s += crt(178, 566, 200) + sp('ghost', 4.5, 310, 596);
+    s += bubble(372, 560, 196, 70, 392, ['코인 주면', '과자 줌 ㅇㅇ'], 19);
+    s += `<g transform="rotate(4 460 690)">` + dialog(352, 654, 214, 74, '버그.exe', 0.42, (x, y) => T(x + 12, y + 28, 15, '#1a0f4a', '버그 아님 기능임', { w: 900 }) + T(x + 12, y + 44, 9.5, '#5b4c9a', '- 개발자 일동', { w: 600 })) + '</g>';
+    s += T(cx, 780, 16, C.lime, '※ 과자는 진짜 줌 (코인 있으면)', { w: 900, anchor: 'middle' });
+    s += T(cx, 801, 11, C.mute, '액티비티 · PC SPACE · 피지컬 체험하고 코인 모으기', { w: 600, anchor: 'middle' });
+    s += miniBar(812, 'Ctrl+Alt+Del 눌러도 못 나감');
+  } else {
+    s += `<g transform="rotate(-4 ${cx} 170)">` + glitchTitle(cx, 196, 84, '해원 아케이드', STRIPS) + T(cx, 232, 17, 'url(#holo)', 'H A E W O N  A R C A D E', { f: 'JB', w: 800, anchor: 'middle' }) + '</g>';
+    s += sp('inv', 4, 50, 214) + sp('ghost', 3.4, 476, 208) + star4(566, 236, 11, C.text, .9);
+    s += dialog(PM, 262, W - 2 * PM, 150, 'system_error.exe', 0.5, (x, y) => {
+      let b = warn(x + 20, y + 20, 6);
+      b += T(x + 100, y + 44, 21, '#1a0f4a', '경고: 너무 재밌어서 시간 순삭될 수 있음', { w: 900 });
+      b += T(x + 100, y + 66, 11.5, '#5b4c9a', '프로그래밍부가 게임을 만들어버렸습니다. 책임은 지지 않습니다.', { w: 600 });
+      b += btn(x + 100, y + 80, 120, 28, '놀러가기', C.lime, 12) + btn(x + 232, y + 80, 140, 28, '무조건 놀러가기', C.pink, 12) + btn(x + 384, y + 80, 92, 28, '취소', '#d9d4f0', 12);
+      return b;
+    });
+    s += T(W - PM, 428, 9.5, C.mute, '↑ 취소 버튼 고장남', { w: 600, anchor: 'end' });
+    // 공략집
+    s += secLabel(PM, 446, 'HOW TO 개이득', '공략집');
+    const sw = (W - 2 * PM - 30) / 4;
+    STEPS_D.forEach(([t, d, f], i) => { const x = PM + i * (sw + 10);
+      s += card(x, 456, sw, 82, `STEP_0${i + 1}.exe`, ZC[i], (x0, y0) => T(x0 + 10, y0 + 24, 9, ZC[i], `0${i + 1}`, { f: 'JB', w: 800 }) + T(x0 + 10, y0 + 45, 16, C.text, f[0], { w: 900 }) + T(x0 + 10, y0 + 60, 9.5, C.mute, f[1], { w: 600 }));
+      if (i < 3) s += T(x + sw + 5, 504, 12, C.lime, '›', { f: 'JB', w: 800, anchor: 'middle' }); });
+    // 맵
+    s += secLabel(PM, 570, 'MAP', '어디로 갈래?');
+    const zw = (W - 2 * PM - 20) / 3;
+    ZONES_D.forEach((z, i) => { const x = PM + i * (zw + 10);
+      s += card(x, 580, zw, 74, z.f, z.c, (x0, y0) => T(x0 + 10, y0 + 24, 15, C.text, z.t, { w: 900 }) + T(x0 + 10, y0 + 40, 9.5, C.mute, z.fun[0], { w: 600 }) + T(x0 + 10, y0 + 52, 9.5, C.mute, z.fun[1], { w: 600 })); });
+    // 게임
+    s += secLabel(PM, 686, 'GAME LIST', '스포 주의');
+    GAMES_D.forEach(([t, , f], i) => { const x = PM + (i % 2) * 265, y = 708 + Math.floor(i / 2) * 18;
+      s += T(x, y, 9.5, C.lime, String(i + 1).padStart(2, '0'), { f: 'JB', w: 800 }) + T(x + 20, y, 11.5, C.text, t, { w: 800 }) + T(x + 250, y, 9.5, C.mute, f, { w: 600, anchor: 'end' }); });
+    s += T(cx, 800, 14, C.lime, '※ 과자는 진짜 줌 (코인 있으면)', { w: 900, anchor: 'middle' });
+    s += miniBar(812, 'Ctrl+Alt+Del 눌러도 못 나감');
+  }
+  return svgWrap(W, H, s + scan(W, H), a3 ? 297 : 210, a3 ? 420 : 297);
+}
+
+const jobs = {
+  'haewon-arcade_현수막_5000x900mm': [wide(), 5000, 900], 'haewon-arcade_배너_600x1800mm': [tall(), 600, 1800],
+  'poster_A4_진지': [posterSerious(false), 210, 297], 'poster_A3_진지': [posterSerious(true), 297, 420],
+  'poster_A4_병맛': [posterFun(false), 210, 297], 'poster_A3_병맛': [posterFun(true), 297, 420],
+};
+const ONLY = process.argv[2];
+if (ONLY) for (const k of Object.keys(jobs)) if (!k.includes(ONLY)) delete jobs[k];
 const browser = await chromium.launch();
 for (const [name, [svg, W, H]] of Object.entries(jobs)) {
   fs.writeFileSync(path.join(out, name + '.svg'), svg);
