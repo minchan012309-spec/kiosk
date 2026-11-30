@@ -2,12 +2,12 @@
 const GAMES = ['RG BATTLE', 'DEFUSE IT!', 'SKY ACE: COMBAT', '1:1 SOCCER', '고요의 메아리', 'KEEPER CHALLENGE', 'REACTION KIT', 'TNT QUIZ'];
 const PLACE = '컴퓨터실 · 미디어실 · 2층 본교무실 앞 홈베이스';
 const WHAT = '직접 만든 게임 · 아두이노 피지컬 · 액티비티 체험';
-const COIN = ['입장권 받기', '체험하기', '코인 적립', '간식 교환'];
+const COIN = ['입장권 받기', '체험하기', '코인 적립', '상품 교환'];
 const ZONES = [
   { k: 'ZONE 01', f: 'C:\\ZONE_01\\activity.exe', c: '#4fe3ff', t: '액티비티', d: '컴퓨터실에서 즐기는 역동적인 체험' },
   { k: 'ZONE 02', f: 'C:\\ZONE_02\\pc_space.exe', c: '#ff4fb3', t: 'PC SPACE', d: '직접 만든 게임 · 프로그램 체험' },
   { k: 'ZONE 03', f: 'C:\\ZONE_03\\physical.exe', c: '#ffd84a', t: '피지컬', d: '아두이노 작품을 손으로 플레이' },
-  { k: 'COIN', f: 'C:\\COIN\\snack_exchange.exe', c: '#c6ff3a', t: '코인 → 간식 교환', d: '체험하고 모은 코인을 간식으로' },
+  { k: 'COIN', f: 'C:\\COIN\\prize_exchange.exe', c: '#c6ff3a', t: '코인 → 상품 교환', d: '체험하고 모은 코인을 상품으로' },
 ];
 
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
@@ -229,7 +229,7 @@ function taskbar(x, y, w, h, k, tabs, clock) {
 }
 const TABS = [
   { t: '액티비티', e: 'ZONE 01', c: C.cyan }, { t: 'PC SPACE', e: 'ZONE 02', c: C.pink },
-  { t: '피지컬', e: 'ZONE 03', c: C.gold }, { t: '코인 → 간식', e: 'COIN', c: C.lime, on: true },
+  { t: '피지컬', e: 'ZONE 03', c: C.gold }, { t: '코인 → 상품', e: 'COIN', c: C.lime, on: true },
 ];
 
 // ================= 현수막 5000 x 900 =================
@@ -257,7 +257,7 @@ function wide() {
   const dx = 3800, dy = 205, dw = 900, dh = 440;
   s += dialog(dx, dy, dw, dh, 'coin_system.exe', 1, (x, y) => {
     let b = sp('coin', 11, x + 40, y + 40);
-    b += T(x + 200, y + 78, 44, '#1a0f4a', '코인 모아서 간식 GET!', { w: 900 });
+    b += T(x + 200, y + 78, 44, '#1a0f4a', '코인 모아서 상품 GET!', { w: 900 });
     b += T(x + 200, y + 120, 25, '#5b4c9a', '체험할 때마다 운영진이 QR 스캔으로 적립', { w: 600 });
     COIN.forEach((t, i) => { const bx = x + 40 + i * 210; b += `<rect x="${bx}" y="${y + 175}" width="190" height="96" rx="8" fill="#fff" stroke="#1a0f4a" stroke-width="3"/>` + T(bx + 18, y + 210, 20, [C.cyan, C.pink, '#e0a800', '#6fae00'][i], `STEP 0${i + 1}`, { f: 'JB', w: 800 }) + T(bx + 18, y + 251, 27, '#1a0f4a', t, { w: 800 }); if (i < 3) b += T(bx + 200, y + 232, 22, '#1a0f4a', '›', { f: 'JB', w: 800, anchor: 'middle' }); });
     b += okBtn(x + dw / 2, y + 300, 1, 'OK !');
@@ -298,7 +298,7 @@ function tall() {
   // 코인 대화상자
   s += dialog(M, 1350, W - 2 * M, 250, 'coin_system.exe', 0.6, (x, y) => {
     let b = sp('coin', 6.5, x + 22, y + 22);
-    b += T(x + 112, y + 52, 25, '#1a0f4a', '코인 모아서 간식 GET!', { w: 900 }) + T(x + 112, y + 76, 13.5, '#5b4c9a', '체험할 때마다 QR 스캔으로 코인 적립', { w: 600 });
+    b += T(x + 112, y + 52, 25, '#1a0f4a', '코인 모아서 상품 GET!', { w: 900 }) + T(x + 112, y + 76, 13.5, '#5b4c9a', '체험할 때마다 QR 스캔으로 코인 적립', { w: 600 });
     COIN.forEach((t, i) => { const bw = (W - 2 * M - 44 - 18) / 4, bx = x + 22 + i * (bw + 6); b += `<rect x="${bx}" y="${y + 104}" width="${bw}" height="58" rx="5" fill="#fff" stroke="#1a0f4a" stroke-width="2"/>` + T(bx + bw / 2, y + 124, 10.5, [C.cyan, C.pink, '#e0a800', '#6fae00'][i], `STEP 0${i + 1}`, { f: 'JB', w: 800, anchor: 'middle' }) + T(bx + bw / 2, y + 149, 14.5, '#1a0f4a', t, { w: 800, anchor: 'middle' }); });
     b += okBtn(x + (W - 2 * M) / 2, y + 176, 0.6, 'OK !');
     return b;
@@ -333,7 +333,7 @@ const STEPS_D = [
   ['입장권 받기', ['입구 키오스크에서', 'QR 입장권 + 기본 코인'], ['입장권 받음', '(공짜 코인도 줌)']],
   ['체험하기', ['액티비티 · PC SPACE', '· 피지컬 자유 이동'], ['겜함', '(공부 아님)']],
   ['코인 적립', ['미션 성공하면', '운영진이 QR 스캔'], ['코인 받음', '(잘하면 더 줌)']],
-  ['간식 교환', ['환전소에서 코인으로', '간식 교환 · 입장권 반납'], ['과자 먹음', '→ 개이득']],
+  ['상품 교환', ['환전소에서 코인으로', '상품 교환 · 입장권 반납'], ['상품 받음', '→ 개이득']],
 ];
 const ZC = [C.cyan, C.pink, C.gold, C.lime];
 const head = (cx, y) => chip(cx, y, 'PROGRAMMING CLUB', 13, 'middle') + T(cx, y + 36, 21, C.text, '해원고등학교 프로그래밍부', { w: 800, anchor: 'middle' });
@@ -378,7 +378,7 @@ function posterSerious(a3) {
     s += floppy(70, 590, 64, C.pink, 'GAME.EXE', -14) + floppy(462, 606, 58, C.gold, 'ARDUINO', 12) + star4(490, 500, 12, C.text, .9) + sp('coin', 3.4, 96, 500);
     s += placeLine(cx, 692, 12.5, 'middle');
     s += zoneTabs(706, 32, 10, 14);
-    s += T(cx, 800, 12, C.text, span('COIN  ', { fill: C.lime, f: 'JB', w: 800 }) + '입장권 받기 → 체험하기 → 코인 적립 → 간식 교환', { w: 700, anchor: 'middle', raw: true });
+    s += T(cx, 800, 12, C.text, span('COIN  ', { fill: C.lime, f: 'JB', w: 800 }) + '입장권 받기 → 체험하기 → 코인 적립 → 상품 교환', { w: 700, anchor: 'middle', raw: true });
     s += miniBar(812, '© 1999–2026 HAEWON PROGRAMMING CLUB');
   } else {
     s += `<ellipse cx="420" cy="200" rx="330" ry="220" fill="url(#glow)"/>`;
@@ -389,7 +389,7 @@ function posterSerious(a3) {
     s += T(PM, 358, 17.5, 'url(#holo)', 'H A E W O N  A R C A D E', { f: 'JB', w: 800 });
     s += crt(452, 104, 236) + floppy(352, 252, 50, C.pink, 'GAME.EXE', -14) + floppy(548, 258, 44, C.gold, 'ARDUINO', 12) + star4(345, 128, 12, C.text, .9);
     s += placeLine(PM, 410, 12.5, 'start');
-    s += T(PM, 386, 13, C.text, '직접 만든 게임 · 아두이노 피지컬 · 액티비티를 체험하고, 코인을 모아 간식으로 바꿔가는 부스', { w: 600 });
+    s += T(PM, 386, 13, C.text, '직접 만든 게임 · 아두이노 피지컬 · 액티비티를 체험하고, 코인을 모아 상품으로 바꿔가는 부스', { w: 600 });
     // HOW TO PLAY
     s += secLabel(PM, 434, 'HOW TO PLAY', '이용 방법');
     const sw = (W - 2 * PM - 30) / 4;
@@ -427,9 +427,9 @@ function posterFun(a3) {
     s += `<g transform="rotate(-5 ${cx} 470)">` + glitchTitle(cx, 492, 74, '해원 아케이드', STRIPS) + T(cx, 528, 17, 'url(#holo)', 'H A E W O N  A R C A D E', { f: 'JB', w: 800, anchor: 'middle' }) + '</g>';
     s += star4(64, 450, 12, C.text, .9) + star4(546, 520, 14, C.text, .9) + sp('inv', 4, 520, 420);
     s += crt(178, 566, 200) + sp('ghost', 4.5, 310, 596);
-    s += bubble(372, 560, 196, 70, 392, ['코인 주면', '과자 줌 ㅇㅇ'], 19);
+    s += bubble(372, 560, 196, 70, 392, ['코인 주면', '상품 줌 ㅇㅇ'], 19);
     s += `<g transform="rotate(4 460 690)">` + dialog(352, 654, 214, 74, '버그.exe', 0.42, (x, y) => T(x + 12, y + 28, 15, '#1a0f4a', '버그 아님 기능임', { w: 900 }) + T(x + 12, y + 44, 9.5, '#5b4c9a', '- 개발자 일동', { w: 600 })) + '</g>';
-    s += T(cx, 780, 16, C.lime, '※ 과자는 진짜 줌 (코인 있으면)', { w: 900, anchor: 'middle' });
+    s += T(cx, 780, 16, C.lime, '※ 상품 진짜 줌 (코인 있으면)', { w: 900, anchor: 'middle' });
     s += placeLine(cx, 802, 11.5, 'middle');
     s += miniBar(812, 'Ctrl+Alt+Del 눌러도 못 나감');
   } else {
@@ -458,7 +458,7 @@ function posterFun(a3) {
     s += secLabel(PM, 686, 'GAME LIST', '스포 주의');
     GAMES_D.forEach(([t, , f], i) => { const x = PM + (i % 2) * 265, y = 708 + Math.floor(i / 2) * 18;
       s += T(x, y, 9.5, C.lime, String(i + 1).padStart(2, '0'), { f: 'JB', w: 800 }) + T(x + 20, y, 11.5, C.text, t, { w: 800 }) + T(x + 250, y, 9.5, C.mute, f, { w: 600, anchor: 'end' }); });
-    s += T(cx, 800, 14, C.lime, '※ 과자는 진짜 줌 (코인 있으면)', { w: 900, anchor: 'middle' });
+    s += T(cx, 800, 14, C.lime, '※ 상품 진짜 줌 (코인 있으면)', { w: 900, anchor: 'middle' });
     s += miniBar(812, 'Ctrl+Alt+Del 눌러도 못 나감');
   }
   return svgWrap(W, H, s + scan(W, H), a3 ? 297 : 210, a3 ? 420 : 297);
