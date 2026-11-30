@@ -1,5 +1,6 @@
 // 해원 아케이드 현수막/배너 생성기 v4 — node build.mjs → out/*.svg, *.pdf(실사이즈), *_미리보기.png
 const GAMES = ['RG BATTLE', 'DEFUSE IT!', 'SKY ACE: COMBAT', '1:1 SOCCER', '고요의 메아리', 'KEEPER CHALLENGE', 'REACTION KIT', 'TNT QUIZ'];
+const PLACE = '컴퓨터실 · 미디어실 · 2층 본교무실 앞 홈베이스';
 const WHAT = '직접 만든 게임 · 아두이노 피지컬 · 액티비티 체험';
 const COIN = ['입장권 받기', '체험하기', '코인 적립', '간식 교환'];
 const ZONES = [
@@ -106,6 +107,7 @@ function corners(W, H, m, px, c) {
   return `<g shape-rendering="crispEdges">${L(m, m, 1, 1) + L(W - m, m, -1, 1) + L(m, H - m, 1, -1) + L(W - m, H - m, -1, -1)}</g>`;
 }
 const scan = (W, H, gap) => `<rect width="${W}" height="${H}" fill="url(#scan)"/>`;
+const placeLine = (x, y, size, anchor, fill = C.text) => T(x, y, size, fill, span('PLACE  ', { fill: C.lime, f: 'JB', w: 800 }) + esc(PLACE), { w: 800, anchor, raw: true });
 const hud = (x, y, size, anchor) => T(x, y, size, C.mute, span('1UP ', { fill: C.pink }) + span('000000   ') + span('HI-SCORE ', { fill: C.lime }) + span('999999   ') + span('CREDIT ', { fill: C.cyan }) + span('00'), { f: 'JB', w: 800, anchor, raw: true });
 
 // ---- 세기말 윈도우 창 ----
@@ -238,7 +240,7 @@ function wide() {
   s += codeBlock(W - M - 760, 640, 24, 40, CODE_R.slice(2, 7), 0.0);
   // 상단
   s += chip(M, 112, 'PROGRAMMING CLUB', 30) + T(M + 400, 113, 40, C.text, '해원고등학교 프로그래밍부', { w: 800 });
-  s += hud(W - M, 113, 30, 'end');
+  s += placeLine(W - M, 113, 34, 'end');
   s += line(M, 150, W - M, 150, C.line, 2.5);
   // 왼쪽: CRT 모니터 + 플로피 + 커서
   s += crt(900, 200, 760);
@@ -275,7 +277,7 @@ function tall() {
   let s = floor(W, 1180, 1400, cx, C.cyan);
   s += `<ellipse cx="${cx}" cy="520" rx="420" ry="360" fill="url(#glow)"/>`;
   s += chip(cx, 100, 'PROGRAMMING CLUB', 17, 'middle') + T(cx, 152, 28, C.text, '해원고등학교 프로그래밍부', { w: 800, anchor: 'middle' });
-  s += line(M, 186, W - M, 186, C.line, 1.5) + hud(cx, 222, 13.5, 'middle');
+  s += line(M, 186, W - M, 186, C.line, 1.5) + placeLine(cx, 224, 15, 'middle');
   s += T(cx, 278, 15, C.mute, span('C:\\HAEWON\\PROGRAMMING_CLUB', { fill: C.mute }) + span('>', { fill: C.lime }) + span(' run arcade.exe', { fill: C.text }), { f: 'JB', w: 500, anchor: 'middle', raw: true });
   s += glitchTitle(cx, 505, 200, '해원', STRIPS, false);
   s += glitchTitle(cx + 12, 645, 108, '아케이드', [[0, 0.45, 0], [0.45, 0.52, -0.04], [0.52, 1.1, 0]]);
@@ -374,7 +376,7 @@ function posterSerious(a3) {
     s += sp('inv', 4.5, 58, 200) + sp('ghost', 3.6, 492, 176) + star4(540, 400, 12, C.text, .9) + star4(62, 420, 9, C.text, .9);
     s += crt(cx, 472, 220);
     s += floppy(70, 590, 64, C.pink, 'GAME.EXE', -14) + floppy(462, 606, 58, C.gold, 'ARDUINO', 12) + star4(490, 500, 12, C.text, .9) + sp('coin', 3.4, 96, 500);
-    s += loading(cx, 690, 9.5, 16, 15);
+    s += placeLine(cx, 692, 12.5, 'middle');
     s += zoneTabs(706, 32, 10, 14);
     s += T(cx, 800, 12, C.text, span('COIN  ', { fill: C.lime, f: 'JB', w: 800 }) + '입장권 받기 → 체험하기 → 코인 적립 → 간식 교환', { w: 700, anchor: 'middle', raw: true });
     s += miniBar(812, '© 1999–2026 HAEWON PROGRAMMING CLUB');
@@ -386,8 +388,8 @@ function posterSerious(a3) {
     s += glitchTitle(PM + 128, 238, 132, '해원', STRIPS, false) + glitchTitle(PM + 138, 318, 70, '아케이드', [[0, 0.45, 0], [0.45, 0.52, -0.04], [0.52, 1.1, 0]]);
     s += T(PM, 358, 17.5, 'url(#holo)', 'H A E W O N  A R C A D E', { f: 'JB', w: 800 });
     s += crt(452, 104, 236) + floppy(352, 252, 50, C.pink, 'GAME.EXE', -14) + floppy(548, 258, 44, C.gold, 'ARDUINO', 12) + star4(345, 128, 12, C.text, .9);
-    s += loading(452, 368, 8.5, 14, 13);
-    s += T(PM, 396, 13, C.text, '직접 만든 게임 · 아두이노 피지컬 · 액티비티를 체험하고, 코인을 모아 간식으로 바꿔가는 부스', { w: 600 });
+    s += placeLine(PM, 410, 12.5, 'start');
+    s += T(PM, 386, 13, C.text, '직접 만든 게임 · 아두이노 피지컬 · 액티비티를 체험하고, 코인을 모아 간식으로 바꿔가는 부스', { w: 600 });
     // HOW TO PLAY
     s += secLabel(PM, 434, 'HOW TO PLAY', '이용 방법');
     const sw = (W - 2 * PM - 30) / 4;
@@ -428,7 +430,7 @@ function posterFun(a3) {
     s += bubble(372, 560, 196, 70, 392, ['코인 주면', '과자 줌 ㅇㅇ'], 19);
     s += `<g transform="rotate(4 460 690)">` + dialog(352, 654, 214, 74, '버그.exe', 0.42, (x, y) => T(x + 12, y + 28, 15, '#1a0f4a', '버그 아님 기능임', { w: 900 }) + T(x + 12, y + 44, 9.5, '#5b4c9a', '- 개발자 일동', { w: 600 })) + '</g>';
     s += T(cx, 780, 16, C.lime, '※ 과자는 진짜 줌 (코인 있으면)', { w: 900, anchor: 'middle' });
-    s += T(cx, 801, 11, C.mute, '액티비티 · PC SPACE · 피지컬 체험하고 코인 모으기', { w: 600, anchor: 'middle' });
+    s += placeLine(cx, 802, 11.5, 'middle');
     s += miniBar(812, 'Ctrl+Alt+Del 눌러도 못 나감');
   } else {
     s += `<g transform="rotate(-4 ${cx} 170)">` + glitchTitle(cx, 196, 84, '해원 아케이드', STRIPS) + T(cx, 232, 17, 'url(#holo)', 'H A E W O N  A R C A D E', { f: 'JB', w: 800, anchor: 'middle' }) + '</g>';
@@ -440,7 +442,7 @@ function posterFun(a3) {
       b += btn(x + 100, y + 80, 120, 28, '놀러가기', C.lime, 12) + btn(x + 232, y + 80, 140, 28, '무조건 놀러가기', C.pink, 12) + btn(x + 384, y + 80, 92, 28, '취소', '#d9d4f0', 12);
       return b;
     });
-    s += T(W - PM, 428, 9.5, C.mute, '↑ 취소 버튼 고장남', { w: 600, anchor: 'end' });
+    s += T(W - PM, 428, 9.5, C.mute, '↑ 취소 버튼 고장남', { w: 600, anchor: 'end' }) + placeLine(PM, 428, 10.5, 'start');
     // 공략집
     s += secLabel(PM, 446, 'HOW TO 개이득', '공략집');
     const sw = (W - 2 * PM - 30) / 4;
