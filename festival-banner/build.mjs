@@ -3,10 +3,10 @@ const GAMES = ['RG BATTLE', 'DEFUSE IT!', 'SKY ACE: COMBAT', '1:1 SOCCER', '고�
 const WHAT = '직접 만든 게임 · 아두이노 피지컬 · 액티비티 체험';
 const COIN = ['입장권 받기', '체험하기', '코인 적립', '간식 교환'];
 const ZONES = [
-  { k: 'ZONE 01', e: 'ACTIVITY', t: '액티비티', d: '컴퓨터실에서 즐기는 역동적인 체험' },
-  { k: 'ZONE 02', e: 'PC ROOM', t: 'PC방', d: '직접 만든 게임 · 프로그램 체험' },
-  { k: 'ZONE 03', e: 'PHYSICAL', t: '피지컬', d: '아두이노 작품을 손으로 플레이' },
-  { k: 'COIN', e: 'SNACK', t: '코인 → 간식 교환', d: '체험하고 모은 코인을 간식으로' },
+  { k: 'ZONE 01', f: 'C:\\ZONE_01\\activity.exe', t: '액티비티', d: '컴퓨터실에서 즐기는 역동적인 체험' },
+  { k: 'ZONE 02', f: 'C:\\ZONE_02\\pc_space.exe', t: 'PC SPACE', d: '직접 만든 게임 · 프로그램 체험' },
+  { k: 'ZONE 03', f: 'C:\\ZONE_03\\physical.exe', t: '피지컬', d: '아두이노 작품을 손으로 플레이' },
+  { k: 'COIN', f: 'C:\\COIN\\snack_exchange.exe', t: '코인 → 간식 교환', d: '체험하고 모은 코인을 간식으로' },
 ];
 
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
@@ -108,7 +108,33 @@ function corners(W, H, m, px, c) {
 const scan = (W, H, gap) => `<rect width="${W}" height="${H}" fill="url(#scan)"/>`;
 const hud = (x, y, size, anchor) => T(x, y, size, C.mute, span('1UP ', { fill: C.pink }) + span('000000   ') + span('HI-SCORE ', { fill: C.lime }) + span('999999   ') + span('CREDIT ', { fill: C.cyan }) + span('00'), { f: 'JB', w: 800, anchor, raw: true });
 
+// ---- 세기말 윈도우 창 ----
+function win(x, y, w, h, title, tb, accent) {
+  const bc = accent ? C.lime : C.line, k = tb / 34;
+  let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${6 * k}" fill="${accent ? C.lime : '#0d100b'}" fill-opacity="${accent ? 0.06 : 1}" stroke="${bc}" stroke-width="${3 * k}"/>`;
+  s += `<path d="M${x} ${y + 6 * k}a${6 * k} ${6 * k} 0 0 1 ${6 * k} ${-6 * k}h${w - 12 * k}a${6 * k} ${6 * k} 0 0 1 ${6 * k} ${6 * k}v${tb - 6 * k}h${-w}z" fill="${accent ? C.lime : '#1a2114'}"/>`;
+  s += T(x + 14 * k, y + tb * 0.68, tb * 0.5, accent ? C.bg : C.mute, title, { f: 'JB', w: 800 });
+  const bs = tb * 0.5, by = y + (tb - bs) / 2, fg = accent ? C.bg : C.mute;
+  [2, 1, 0].forEach((i, n) => { const bx = x + w - 12 * k - (n + 1) * (bs + 6 * k);
+    s += `<rect x="${bx}" y="${by}" width="${bs}" height="${bs}" fill="none" stroke="${fg}" stroke-width="${2 * k}"/>`;
+    if (i === 0) s += line(bx + bs * 0.25, by + bs * 0.72, bx + bs * 0.75, by + bs * 0.72, fg, 2.4 * k);
+    if (i === 1) s += `<rect x="${bx + bs * 0.25}" y="${by + bs * 0.25}" width="${bs * 0.5}" height="${bs * 0.5}" fill="none" stroke="${fg}" stroke-width="${2 * k}"/>`;
+    if (i === 2) s += line(bx + bs * 0.27, by + bs * 0.27, bx + bs * 0.73, by + bs * 0.73, fg, 2.4 * k) + line(bx + bs * 0.73, by + bs * 0.27, bx + bs * 0.27, by + bs * 0.73, fg, 2.4 * k); });
+  return s;
+}
+function loading(cx, y, size, n = 22, fill = 21) {
+  const cw = size * 0.62, label = 'LOADING ARCADE.EXE ', tail = '  99%';
+  const total = (label.length + tail.length) * cw + n * size * 0.62 + size; let x = cx - total / 2;
+  let s = T(x, y, size, C.mute, label, { f: 'JB', w: 800 }); x += label.length * cw;
+  s += T(x, y, size, C.faint, '[', { f: 'JB', w: 800 }); x += cw * 0.9;
+  for (let i = 0; i < n; i++) s += R(x + i * size * 0.62, y - size * 0.72, size * 0.46, size * 0.76, i < fill ? C.lime : C.faint);
+  x += n * size * 0.62; s += T(x, y, size, C.faint, ']', { f: 'JB', w: 800 }) + T(x + cw * 0.6, y, size, C.lime, tail, { f: 'JB', w: 800 });
+  return s;
+}
+const star4 = (cx, cy, r, c, op = 1) => `<path d="M${cx} ${cy - r}C${cx + r * 0.12} ${cy - r * 0.12} ${cx + r * 0.12} ${cy - r * 0.12} ${cx + r} ${cy}C${cx + r * 0.12} ${cy + r * 0.12} ${cx + r * 0.12} ${cy + r * 0.12} ${cx} ${cy + r}C${cx - r * 0.12} ${cy + r * 0.12} ${cx - r * 0.12} ${cy + r * 0.12} ${cx - r} ${cy}C${cx - r * 0.12} ${cy - r * 0.12} ${cx - r * 0.12} ${cy - r * 0.12} ${cx} ${cy - r}Z" fill="${c}" opacity="${op}"/>`;
+
 const defs = `<defs><radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${C.lime}" stop-opacity=".09"/><stop offset="1" stop-color="${C.lime}" stop-opacity="0"/></radialGradient>
+<linearGradient id="holo" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${C.cyan}"/><stop offset=".35" stop-color="#b8a6ff"/><stop offset=".65" stop-color="${C.pink}"/><stop offset="1" stop-color="${C.lime}"/></linearGradient>
 <pattern id="scan" width="10" height="6" patternUnits="userSpaceOnUse"><rect width="10" height="2" fill="#000" opacity=".28"/></pattern></defs>`;
 function svgWrap(W, H, body) {
   const ff = (n, f, w) => `@font-face{font-family:'${n}';font-weight:${w};src:url(data:font/woff2;base64,${font(f)}) format('woff2')}`;
@@ -128,21 +154,22 @@ function wide() {
   s += line(M, 150, W - M, 150, C.line, 2.5);
   // 타이틀
   s += prompt(cx, 205, 32, 'middle');
-  s += glitchTitle(cx, 440, 250, '해원 아케이드', STRIPS);
-  s += T(cx, 510, 44, C.lime, 'H A E W O N   A R C A D E', { f: 'JB', w: 800, anchor: 'middle' });
+  s += glitchTitle(cx, 428, 245, '해원 아케이드', STRIPS);
+  s += T(cx, 490, 40, 'url(#holo)', 'H A E W O N   A R C A D E', { f: 'JB', w: 800, anchor: 'middle' });
+  s += loading(cx, 538, 21);
+  s += star4(1650, 470, 26, C.text, .9) + star4(1600, 430, 12, C.lime) + star4(3330, 250, 22, C.text, .9) + star4(3380, 290, 10, C.pink);
   // 픽셀 그래픽
-  s += sp('inv', 11, 1310, 235) + sp('coin', 9, 1440, 365) + sp('spark', 7, 1580, 215, .8) + sp('heart', 8, 1290, 400, .9);
-  s += sp('ghost', 9, 3480, 228) + sp('joy', 9, 3650, 360) + sp('spark', 7, 3420, 430, .8) + sp('inv', 6, 3700, 215, .9, { a: C.cyan });
+  s += sp('inv', 11, 1310, 235) + sp('coin', 9, 1440, 365) + sp('heart', 8, 1290, 400, .9);
+  s += sp('ghost', 9, 3480, 228) + sp('joy', 9, 3650, 360) + sp('inv', 6, 3700, 215, .9, { a: C.cyan });
   // 부스 구조 → 코인
-  const bw = 620, gap = 90, bx0 = cx - (4 * bw + 3 * gap) / 2, by = 596, bh = 150;
+  const bw = 620, gap = 90, bx0 = cx - (4 * bw + 3 * gap) / 2, by = 580, bh = 182, tb = 36;
   ZONES.forEach((z, i) => {
     const x = bx0 + i * (bw + gap), last = i === 3;
-    s += `<rect x="${x}" y="${by}" width="${bw}" height="${bh}" rx="16" fill="${last ? C.lime : 'none'}" fill-opacity="${last ? 0.07 : 0}" stroke="${last ? C.lime : C.line}" stroke-width="3"/>`;
-    s += T(x + 36, by + 44, 22, C.lime, z.k, { f: 'JB', w: 800 }) + T(x + bw - 36, by + 44, 20, C.faint, z.e, { f: 'JB', w: 800, anchor: 'end' });
-    s += T(x + 36, by + 94, 40, C.text, z.t, { w: 800 }) + T(x + 36, by + 130, 24, C.mute, z.d, { w: 500 });
-    if (i < 3) s += T(x + bw + gap / 2, by + bh / 2 + 15, 44, i === 2 ? C.lime : C.faint, i === 2 ? '→' : '+', { f: 'JB', w: 800, anchor: 'middle' });
+    s += win(x, by, bw, bh, z.f, tb, last);
+    s += T(x + 30, by + tb + 66, 40, C.text, z.t, { w: 800 }) + T(x + 30, by + tb + 110, 24, C.mute, z.d, { w: 500 });
+    if (i < 3) s += T(x + bw + gap / 2, by + bh / 2 + 28, 44, i === 2 ? C.lime : C.faint, i === 2 ? '→' : '+', { f: 'JB', w: 800, anchor: 'middle' });
   });
-  s += T(cx, 822, 26, C.mute, span('GAMES  ', { fill: C.lime, f: 'JB', w: 800 }) + esc(GAMES.join(', ')) + ' 외 다수', { w: 500, anchor: 'middle', raw: true });
+  s += T(cx, 828, 26, C.mute, span('GAMES  ', { fill: C.lime, f: 'JB', w: 800 }) + esc(GAMES.join(', ')) + ' 외 다수', { w: 500, anchor: 'middle', raw: true });
   s += scan(W, H);
   return svgWrap(W, H, s);
 }
@@ -156,28 +183,26 @@ function tall() {
   s += T(cx, 300, 15, C.mute, span('C:\\HAEWON\\PROGRAMMING_CLUB', { fill: C.mute }) + span('>', { fill: C.lime }) + span(' run arcade.exe', { fill: C.text }), { f: 'JB', w: 500, anchor: 'middle', raw: true });
   s += glitchTitle(cx, 545, 205, '해원', STRIPS, false);
   s += glitchTitle(cx + 12, 690, 112, '아케이드', [[0, 0.45, 0], [0.45, 0.52, -0.04], [0.52, 1.1, 0]]);
-  s += T(cx, 772, 27, C.lime, 'H A E W O N  A R C A D E', { f: 'JB', w: 800, anchor: 'middle' });
-  s += sp('inv', 5.5, 62, 360) + sp('ghost', 4, 492, 316) + sp('spark', 4, 520, 600, .8) + sp('spark', 4, 56, 640, .8);
+  s += T(cx, 772, 27, 'url(#holo)', 'H A E W O N  A R C A D E', { f: 'JB', w: 800, anchor: 'middle' });
+  s += sp('inv', 5.5, 62, 360) + sp('ghost', 4, 492, 316) + star4(548, 610, 15, C.text, .9) + star4(575, 640, 6, C.lime) + star4(56, 640, 12, C.text, .9);
   s += sp('heart', 5, 150, 820) + sp('coin', 5, 220, 815) + sp('inv', 5, 300, 822, 1, { a: C.cyan }) + sp('joy', 5, 375, 812);
+  s += loading(cx, 905, 12.5, 16, 15);
   // 부스 구조
-  s += T(cx, 935, 15, C.lime, 'BOOTH MAP', { f: 'JB', w: 800, anchor: 'middle', ls: 2 });
+  s += T(cx, 962, 14, C.lime, 'BOOTH MAP', { f: 'JB', w: 800, anchor: 'middle', ls: 2 });
   ZONES.slice(0, 3).forEach((z, i) => {
-    const y = 960 + i * 124;
-    s += `<rect x="${M}" y="${y}" width="${W - 2 * M}" height="108" rx="10" fill="none" stroke="${C.line}" stroke-width="2"/>`;
-    s += T(M + 22, y + 32, 13, C.lime, z.k, { f: 'JB', w: 800 }) + T(W - M - 22, y + 32, 12, C.faint, z.e, { f: 'JB', w: 800, anchor: 'end' });
-    s += T(M + 22, y + 67, 26, C.text, z.t, { w: 800 }) + T(M + 22, y + 92, 15, C.mute, z.d, { w: 500 });
+    const y = 982 + i * 128, tb = 24;
+    s += win(M, y, W - 2 * M, 116, z.f, tb, false);
+    s += T(M + 20, y + tb + 42, 25, C.text, z.t, { w: 800 }) + T(M + 20, y + tb + 72, 15, C.mute, z.d, { w: 500 });
   });
-  s += T(cx, 1348, 22, C.lime, '↓', { f: 'JB', w: 800, anchor: 'middle' });
-  // 코인 시스템
-  const cy0 = 1368;
-  s += `<rect x="${M}" y="${cy0}" width="${W - 2 * M}" height="196" rx="10" fill="${C.lime}" fill-opacity=".07" stroke="${C.lime}" stroke-width="2"/>`;
-  s += T(M + 22, cy0 + 32, 13, C.lime, 'COIN SYSTEM', { f: 'JB', w: 800 }) + T(M + 22, cy0 + 68, 26, C.text, '코인 모아 간식 교환', { w: 800 });
-  COIN.forEach((t, i) => { const x = M + 22 + (i % 2) * 250, y = cy0 + 115 + Math.floor(i / 2) * 34; s += T(x, y, 17, C.text, span(`0${i + 1}  `, { fill: C.lime, f: 'JB', w: 800 }) + esc(t), { w: 600, raw: true }); });
-  s += T(M + 22, cy0 + 178, 13.5, C.mute, '체험할 때마다 운영진이 QR 스캔으로 코인 적립', { w: 500 });
-  // 게임
-  s += T(cx, 1610, 13, C.lime, 'GAMES', { f: 'JB', w: 800, anchor: 'middle', ls: 2 });
-  s += T(cx, 1638, 15, C.mute, GAMES.slice(0, 4).join(', ') + ',', { w: 500, anchor: 'middle' }) + T(cx, 1662, 15, C.mute, GAMES.slice(4).join(', ') + ' 외 다수', { w: 500, anchor: 'middle' });
-  s += line(M, 1730, W - M, 1730, C.line, 1.5) + T(cx, 1764, 14, C.faint, '// UNITY · VIBE CODING · ARDUINO', { f: 'JB', w: 500, anchor: 'middle' });
+  s += T(cx, 1390, 20, C.lime, '↓', { f: 'JB', w: 800, anchor: 'middle' });
+  const cy0 = 1404, tb = 24;
+  s += win(M, cy0, W - 2 * M, 200, 'C:\\COIN\\snack_exchange.exe', tb, true);
+  s += T(M + 20, cy0 + tb + 42, 25, C.text, '코인 모아 간식 교환', { w: 800 });
+  COIN.forEach((t, i) => { const x = M + 20 + (i % 2) * 250, y = cy0 + tb + 84 + Math.floor(i / 2) * 32; s += T(x, y, 16.5, C.text, span(`0${i + 1}  `, { fill: C.lime, f: 'JB', w: 800 }) + esc(t), { w: 600, raw: true }); });
+  s += T(M + 20, cy0 + tb + 158, 13.5, C.mute, '체험할 때마다 운영진이 QR 스캔으로 코인 적립', { w: 500 });
+  s += T(cx, 1642, 13, C.lime, 'GAMES', { f: 'JB', w: 800, anchor: 'middle', ls: 2 });
+  s += T(cx, 1668, 15, C.mute, GAMES.slice(0, 4).join(', ') + ',', { w: 500, anchor: 'middle' }) + T(cx, 1691, 15, C.mute, GAMES.slice(4).join(', ') + ' 외 다수', { w: 500, anchor: 'middle' });
+  s += line(M, 1722, W - M, 1722, C.line, 1.5) + T(cx, 1754, 12, C.faint, '© 1999–2026 HAEWON PROGRAMMING CLUB · BEST VIEWED IN 800×600', { f: 'JB', w: 500, anchor: 'middle' });
   s += scan(W, H);
   return svgWrap(W, H, s);
 }
