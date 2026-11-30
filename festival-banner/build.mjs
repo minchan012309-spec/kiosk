@@ -143,6 +143,7 @@ const defs = `<defs><radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offse
 <pattern id="gridW" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M100 0H0V100" fill="none" stroke="#ffffff" stroke-opacity=".05" stroke-width="2"/></pattern>
 <pattern id="gridT" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#ffffff" stroke-opacity=".05" stroke-width="1"/></pattern>
 <linearGradient id="bar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a1fb8"/><stop offset=".6" stop-color="#ff4fb3"/><stop offset="1" stop-color="#ffa64f"/></linearGradient>
+<linearGradient id="glassG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
 <pattern id="scan" width="10" height="6" patternUnits="userSpaceOnUse"><rect width="10" height="2" fill="#000" opacity=".14"/></pattern></defs>`;
 function svgWrap(W, H, body, pw = W, ph = H) {
   const ff = (n, f, w) => `@font-face{font-family:'${n}';font-weight:${w};src:url(data:font/woff2;base64,${font(f)}) format('woff2')}`;
@@ -209,7 +210,16 @@ function floor(W, hy, H, vx, col) {
   let g = ''; const n = 22;
   for (let i = -n; i <= n; i++) g += `<path d="M${vx + i * W / n * 0.08} ${hy}L${vx + i * W / n * 1.4} ${H}"/>`;
   for (let j = 1; j <= 7; j++) { const t = Math.pow(j / 7, 1.8); g += `<path d="M0 ${hy + (H - hy) * t}H${W}"/>`; }
-  return `<defs><linearGradient id="fl${cid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity="0"/><stop offset="1" stop-color="${col}" stop-opacity=".55"/></linearGradient><mask id="fm${cid}"><rect x="0" y="${hy}" width="${W}" height="${H - hy}" fill="url(#fl${cid})"/></mask></defs><g mask="url(#fm${cid++})" stroke="${col}" stroke-width="${W > 2000 ? 3 : 1.4}" fill="none">${g}</g>`;
+  const id = `fl${cid++}`;
+  return `<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${hy}" x2="0" y2="${H}"><stop offset="0" stop-color="${col}" stop-opacity="0"/><stop offset="1" stop-color="${col}" stop-opacity=".5"/></linearGradient><clipPath id="${id}c"><rect x="0" y="${hy}" width="${W}" height="${H - hy}"/></clipPath></defs><g clip-path="url(#${id}c)" stroke="url(#${id})" stroke-width="${W > 2000 ? 3 : 1.4}" fill="none">${g}</g>`;
+}
+// 글래스 탭 (켜진 탭은 꽉 찬 색)
+function glass(x, y, w, h, rx, col, on, sw) {
+  if (on) return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${col}" stroke="${col}" stroke-width="${sw}"/>`;
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="#150938" fill-opacity=".82"/>` +
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${col}" fill-opacity=".14"/>` +
+    `<rect x="${x}" y="${y}" width="${w}" height="${h * 0.5}" rx="${rx}" fill="url(#glassG)"/>` +
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="none" stroke="${col}" stroke-width="${sw}"/>`;
 }
 // 윈98 작업표시줄 (부스 구조)
 function taskbar(x, y, w, h, k, tabs, clock) {
@@ -220,7 +230,7 @@ function taskbar(x, y, w, h, k, tabs, clock) {
   const tx0 = x + sw + 24 * k, tw = (w - sw - cw - 48 * k - (tabs.length - 1) * 12 * k) / tabs.length;
   tabs.forEach((t, i) => {
     const tx = tx0 + i * (tw + 12 * k);
-    s += `<rect x="${tx}" y="${y + 8 * k}" width="${tw}" height="${h - 16 * k}" rx="${6 * k}" fill="${t.c}" fill-opacity="${t.on ? 0.95 : 0.14}" stroke="${t.c}" stroke-width="${3 * k}"/>`;
+    s += glass(tx, y + 8 * k, tw, h - 16 * k, 6 * k, t.c, t.on, 3 * k);
     s += R(tx + 18 * k, y + h / 2 - 9 * k, 18 * k, 18 * k, t.on ? '#1a0f4a' : t.c);
     s += T(tx + 52 * k, y + h / 2 + 10 * k, 27 * k, t.on ? '#1a0f4a' : C.text, t.t, { w: 800 }) ;
     if (t.e) s += T(tx + tw - 18 * k, y + h / 2 + 9 * k, 20 * k, t.on ? '#1a0f4a' : t.c, t.e, { f: 'JB', w: 800, anchor: 'end' });
@@ -247,12 +257,12 @@ function wide() {
   s += floppy(260, 470, 150, C.pink, 'GAME.EXE', -14) + floppy(1350, 520, 120, C.gold, 'ARDUINO', 12);
   s += sp('inv', 10, 330, 230, 1, { a: C.lime }) + star4(1420, 260, 30, C.text, .95) + star4(1470, 310, 12, C.cyan) + star4(250, 700, 18, C.text, .8);
   // 가운데: 타이틀
-  s += prompt(cx, 215, 32, 'middle');
-  s += glitchTitle(cx, 430, 240, '해원 아케이드', STRIPS);
-  s += T(cx, 492, 40, 'url(#holo)', 'H A E W O N   A R C A D E', { f: 'JB', w: 800, anchor: 'middle' });
-  s += loading(cx, 545, 21);
-  s += sp('heart', 7, cx - 210, 600) + sp('coin', 6, cx - 90, 594) + sp('inv', 6, cx + 30, 600, 1, { a: C.cyan }) + sp('ghost', 5, cx + 140, 596);
-  s += T(cx, 712, 26, C.mute, span('GAMES  ', { fill: C.lime, f: 'JB', w: 800 }) + esc(GAMES.join(', ')) + ' 외 다수', { w: 500, anchor: 'middle', raw: true });
+  s += prompt(cx, 190, 30, 'middle');
+  s += glitchTitle(cx, 470, 315, '해원 아케이드', STRIPS);
+  s += T(cx, 538, 40, 'url(#holo)', 'H A E W O N   A R C A D E', { f: 'JB', w: 800, anchor: 'middle' });
+  s += loading(cx, 584, 20);
+  s += sp('heart', 6, cx - 200, 620) + sp('coin', 5, cx - 90, 615) + sp('inv', 5, cx + 25, 621, 1, { a: C.cyan }) + sp('ghost', 4.2, cx + 130, 617);
+  s += T(cx, 728, 26, C.mute, span('GAMES  ', { fill: C.lime, f: 'JB', w: 800 }) + esc(GAMES.join(', ')) + ' 외 다수', { w: 500, anchor: 'middle', raw: true });
   // 오른쪽: 코인 시스템 대화상자
   const dx = 3800, dy = 205, dw = 900, dh = 440;
   s += dialog(dx, dy, dw, dh, 'coin_system.exe', 1, (x, y) => {
@@ -274,7 +284,7 @@ function wide() {
 // ================= 배너 600 x 1800 =================
 function tall() {
   const W = 600, H = 1800, M = 40, cx = W / 2;
-  let s = floor(W, 1180, 1400, cx, C.cyan);
+  let s = floor(W, 1470, H, cx, C.cyan);
   s += `<ellipse cx="${cx}" cy="520" rx="420" ry="360" fill="url(#glow)"/>`;
   s += chip(cx, 100, 'PROGRAMMING CLUB', 17, 'middle') + T(cx, 152, 28, C.text, '해원고등학교 프로그래밍부', { w: 800, anchor: 'middle' });
   s += line(M, 186, W - M, 186, C.line, 1.5) + placeLine(cx, 224, 15, 'middle');
@@ -292,7 +302,7 @@ function tall() {
   s += T(cx, 1205, 13, C.lime, 'BOOTH MAP', { f: 'JB', w: 800, anchor: 'middle', ls: 2 });
   TABS.forEach((t, i) => {
     const bw = (W - 2 * M - 12) / 2, x = M + (i % 2) * (bw + 12), y = 1222 + Math.floor(i / 2) * 54;
-    s += `<rect x="${x}" y="${y}" width="${bw}" height="44" rx="6" fill="${t.c}" fill-opacity="${t.on ? 0.95 : 0.14}" stroke="${t.c}" stroke-width="2"/>`;
+    s += glass(x, y, bw, 44, 6, t.c, t.on, 2);
     s += R(x + 12, y + 16, 12, 12, t.on ? '#1a0f4a' : t.c) + T(x + 34, y + 29, 17, t.on ? '#1a0f4a' : C.text, t.t, { w: 800 }) + T(x + bw - 12, y + 28, 11, t.on ? '#1a0f4a' : t.c, t.e, { f: 'JB', w: 800, anchor: 'end' });
   });
   // 코인 대화상자
@@ -307,10 +317,7 @@ function tall() {
   // 게임 + 하단 작업표시줄
   s += T(cx, 1642, 12, C.lime, 'GAMES', { f: 'JB', w: 800, anchor: 'middle', ls: 2 });
   s += T(cx, 1666, 14.5, C.mute, GAMES.slice(0, 4).join(', ') + ',', { w: 500, anchor: 'middle' }) + T(cx, 1688, 14.5, C.mute, GAMES.slice(4).join(', ') + ' 외 다수', { w: 500, anchor: 'middle' });
-  const ty = 1716, th = 44;
-  s += `<rect x="${M}" y="${ty}" width="${W - 2 * M}" height="${th}" rx="5" fill="#24125e" stroke="#4b36a8" stroke-width="2"/>`;
-  s += `<rect x="${M + 5}" y="${ty + 5}" width="96" height="${th - 10}" rx="4" fill="${C.lime}"/>` + sprite(['aa.bb', 'aa.bb', '.....', 'cc.dd', 'cc.dd'], { a: C.pink, b: C.cyan, c: C.gold, d: '#1a0f4a' }, 3, M + 14, ty + 14) + T(M + 38, ty + 28, 15, '#1a0f4a', 'START', { f: 'JB', w: 800 });
-  s += T(cx + 40, ty + 28, 11, C.mute, '© 1999–2026 HAEWON PROGRAMMING CLUB', { f: 'JB', w: 500, anchor: 'middle' }) + T(W - M - 12, ty + 28, 13, C.mute, '12:00', { f: 'JB', w: 800, anchor: 'end' });
+  s += T(cx, 1740, 11, C.faint, '© 1999–2026 HAEWON PROGRAMMING CLUB', { f: 'JB', w: 500, anchor: 'middle' });
   s += scan(W, H);
   return svgWrap(W, H, s);
 }
@@ -343,11 +350,11 @@ function miniBar(y, msg) {
   s += T(PW / 2 + 30, y + 19.5, 9, C.mute, msg, { f: 'JB', w: 500, anchor: 'middle' }) + T(PW - PM - 10, y + 20, 10, C.mute, '12:00', { f: 'JB', w: 800, anchor: 'end' });
   return s;
 }
-const secLabel = (x, y, en, ko, anchor = 'start') => T(x, y, 11, C.lime, span(en + '  ', { f: 'JB', w: 800 }) + span(ko, { fill: C.text, w: 800 }), { raw: true, anchor, f: 'JB', w: 800 });
+const secLabel = (x, y, en, ko, anchor = 'start') => T(x, y, 11, C.lime, span(en + '  ', { f: 'JB', w: 800 }) + span(ko, { fill: C.text, w: 800, f: 'PL' }), { raw: true, anchor, f: 'JB', w: 800 });
 function zoneTabs(y, h, gap, fs) {
   let s = ''; const bw = (PW - 2 * PM - gap) / 2;
   TABS.forEach((t, i) => { const x = PM + (i % 2) * (bw + gap), yy = y + Math.floor(i / 2) * (h + gap * 0.8);
-    s += `<rect x="${x}" y="${yy}" width="${bw}" height="${h}" rx="5" fill="${t.c}" fill-opacity="${t.on ? 0.95 : 0.14}" stroke="${t.c}" stroke-width="1.8"/>`;
+    s += glass(x, yy, bw, h, 5, t.c, t.on, 1.8);
     s += R(x + 11, yy + h / 2 - 5, 10, 10, t.on ? '#1a0f4a' : t.c) + T(x + 30, yy + h / 2 + fs * 0.36, fs, t.on ? '#1a0f4a' : C.text, t.t, { w: 800 }) + T(x + bw - 11, yy + h / 2 + 3.5, 9.5, t.on ? '#1a0f4a' : t.c, t.e, { f: 'JB', w: 800, anchor: 'end' }); });
   return s;
 }
@@ -394,13 +401,13 @@ function posterSerious(a3) {
     s += secLabel(PM, 434, 'HOW TO PLAY', '이용 방법');
     const sw = (W - 2 * PM - 30) / 4;
     STEPS_D.forEach(([t, d], i) => { const x = PM + i * (sw + 10);
-      s += card(x, 444, sw, 96, `STEP_0${i + 1}.exe`, ZC[i], (x0, y0) => T(x0 + 10, y0 + 26, 9, ZC[i], `STEP 0${i + 1}`, { f: 'JB', w: 800 }) + T(x0 + 10, y0 + 46, 15, C.text, t, { w: 800 }) + T(x0 + 10, y0 + 62, 9.2, C.mute, d[0], { w: 500 }) + T(x0 + 10, y0 + 74, 9.2, C.mute, d[1], { w: 500 }));
+      s += card(x, 444, sw, 96, `STEP_0${i + 1}.exe`, ZC[i], (x0, y0) => T(x0 + 10, y0 + 20, 9, ZC[i], `STEP 0${i + 1}`, { f: 'JB', w: 800 }) + T(x0 + 10, y0 + 39, 15, C.text, t, { w: 800 }) + T(x0 + 10, y0 + 55, 9.2, C.mute, d[0], { w: 500 }) + T(x0 + 10, y0 + 67, 9.2, C.mute, d[1], { w: 500 }));
       if (i < 3) s += T(x + sw + 5, 498, 12, C.lime, '›', { f: 'JB', w: 800, anchor: 'middle' }); });
     // BOOTH MAP
     s += secLabel(PM, 572, 'BOOTH MAP', '체험 존');
     const zw = (W - 2 * PM - 20) / 3;
     ZONES_D.forEach((z, i) => { const x = PM + i * (zw + 10);
-      s += card(x, 582, zw, 82, z.f, z.c, (x0, y0) => T(x0 + 10, y0 + 24, 9, z.c, z.e, { f: 'JB', w: 800 }) + T(x0 + 10, y0 + 43, 15, C.text, z.t, { w: 800 }) + T(x0 + 10, y0 + 58, 9.5, C.mute, z.d.join(' '), { w: 500 })); });
+      s += card(x, 582, zw, 82, z.f, z.c, (x0, y0) => T(x0 + 10, y0 + 19, 9, z.c, z.e, { f: 'JB', w: 800 }) + T(x0 + 10, y0 + 38, 15, C.text, z.t, { w: 800 }) + T(x0 + 10, y0 + 53, 9.5, C.mute, z.d.join(' '), { w: 500 })); });
     // GAME LIST
     s += secLabel(PM, 696, 'GAME LIST', '플레이 가능한 작품');
     GAMES_D.forEach(([t, d], i) => { const x = PM + (i % 2) * 265, y = 718 + Math.floor(i / 2) * 19;
@@ -447,13 +454,13 @@ function posterFun(a3) {
     s += secLabel(PM, 446, 'HOW TO 개이득', '공략집');
     const sw = (W - 2 * PM - 30) / 4;
     STEPS_D.forEach(([t, d, f], i) => { const x = PM + i * (sw + 10);
-      s += card(x, 456, sw, 82, `STEP_0${i + 1}.exe`, ZC[i], (x0, y0) => T(x0 + 10, y0 + 24, 9, ZC[i], `0${i + 1}`, { f: 'JB', w: 800 }) + T(x0 + 10, y0 + 45, 16, C.text, f[0], { w: 900 }) + T(x0 + 10, y0 + 60, 9.5, C.mute, f[1], { w: 600 }));
+      s += card(x, 456, sw, 82, `STEP_0${i + 1}.exe`, ZC[i], (x0, y0) => T(x0 + 10, y0 + 18, 9, ZC[i], `0${i + 1}`, { f: 'JB', w: 800 }) + T(x0 + 10, y0 + 38, 16, C.text, f[0], { w: 900 }) + T(x0 + 10, y0 + 53, 9.5, C.mute, f[1], { w: 600 }));
       if (i < 3) s += T(x + sw + 5, 504, 12, C.lime, '›', { f: 'JB', w: 800, anchor: 'middle' }); });
     // 맵
     s += secLabel(PM, 570, 'MAP', '어디로 갈래?');
     const zw = (W - 2 * PM - 20) / 3;
     ZONES_D.forEach((z, i) => { const x = PM + i * (zw + 10);
-      s += card(x, 580, zw, 74, z.f, z.c, (x0, y0) => T(x0 + 10, y0 + 24, 15, C.text, z.t, { w: 900 }) + T(x0 + 10, y0 + 40, 9.5, C.mute, z.fun[0], { w: 600 }) + T(x0 + 10, y0 + 52, 9.5, C.mute, z.fun[1], { w: 600 })); });
+      s += card(x, 580, zw, 74, z.f, z.c, (x0, y0) => T(x0 + 10, y0 + 20, 15, C.text, z.t, { w: 900 }) + T(x0 + 10, y0 + 35, 9.5, C.mute, z.fun[0], { w: 600 }) + T(x0 + 10, y0 + 47, 9.5, C.mute, z.fun[1], { w: 600 })); });
     // 게임
     s += secLabel(PM, 686, 'GAME LIST', '스포 주의');
     GAMES_D.forEach(([t, , f], i) => { const x = PM + (i % 2) * 265, y = 708 + Math.floor(i / 2) * 18;
