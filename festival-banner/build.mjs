@@ -140,6 +140,7 @@ const defs = `<defs><radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offse
 <radialGradient id="gC"><stop offset="0" stop-color="${C.cyan}" stop-opacity=".22"/><stop offset="1" stop-color="${C.cyan}" stop-opacity="0"/></radialGradient>
 <pattern id="gridW" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M100 0H0V100" fill="none" stroke="#ffffff" stroke-opacity=".05" stroke-width="2"/></pattern>
 <pattern id="gridT" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#ffffff" stroke-opacity=".05" stroke-width="1"/></pattern>
+<linearGradient id="bar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a1fb8"/><stop offset=".6" stop-color="#ff4fb3"/><stop offset="1" stop-color="#ffa64f"/></linearGradient>
 <pattern id="scan" width="10" height="6" patternUnits="userSpaceOnUse"><rect width="10" height="2" fill="#000" opacity=".14"/></pattern></defs>`;
 function svgWrap(W, H, body) {
   const ff = (n, f, w) => `@font-face{font-family:'${n}';font-weight:${w};src:url(data:font/woff2;base64,${font(f)}) format('woff2')}`;
@@ -148,66 +149,166 @@ function svgWrap(W, H, body) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}"><style>${css}</style>${defs}<rect width="${W}" height="${H}" fill="url(#bgG)"/><ellipse cx="${W * 0.18}" cy="${H * 0.95}" rx="${Math.max(W, H) * 0.45}" ry="${Math.max(W, H) * 0.3}" fill="url(#gP)"/><ellipse cx="${W * 0.85}" cy="${H * 0.08}" rx="${Math.max(W, H) * 0.42}" ry="${Math.max(W, H) * 0.28}" fill="url(#gC)"/><rect width="${W}" height="${H}" fill="url(#grid${W > H ? 'W' : 'T'})"/>${body}</svg>`;
 }
 
+// ================= 그래픽 컴포넌트 =================
+// 아이맥 G3 풍 반투명 CRT 모니터 + 화면 속 픽셀 게임
+function crt(cx, top, w) {
+  const k = w / 700, h = 560 * k, x = cx - w / 2, id = `cr${cid++}`;
+  let s = `<defs><linearGradient id="${id}b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7ff3ff"/><stop offset=".55" stop-color="#2bb8d8"/><stop offset="1" stop-color="#1679a8"/></linearGradient>
+  <linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14104a"/><stop offset="1" stop-color="#090726"/></linearGradient>
+  <clipPath id="${id}c"><rect x="${x + 95 * k}" y="${top + 70 * k}" width="${510 * k}" height="${330 * k}" rx="${26 * k}"/></clipPath></defs>`;
+  // 받침 + 그림자
+  s += `<ellipse cx="${cx}" cy="${top + h + 18 * k}" rx="${300 * k}" ry="${22 * k}" fill="#000" opacity=".28"/>`;
+  s += `<path d="M${cx - 150 * k} ${top + h + 12 * k}L${cx - 95 * k} ${top + h - 60 * k}H${cx + 95 * k}L${cx + 150 * k} ${top + h + 12 * k}Z" fill="url(#${id}b)" stroke="#0b3d5c" stroke-width="${5 * k}"/>`;
+  // 본체 (둥근 사다리꼴)
+  s += `<path d="M${x + 30 * k} ${top + 40 * k}Q${x + 30 * k} ${top} ${x + 80 * k} ${top}H${x + w - 80 * k}Q${x + w - 30 * k} ${top} ${x + w - 30 * k} ${top + 40 * k}L${x + w} ${top + 430 * k}Q${x + w} ${top + 500 * k} ${x + w - 70 * k} ${top + 500 * k}H${x + 70 * k}Q${x} ${top + 500 * k} ${x} ${top + 430 * k}Z" fill="url(#${id}b)" stroke="#0b3d5c" stroke-width="${6 * k}"/>`;
+  s += `<path d="M${x + 70 * k} ${top + 30 * k}Q${x + 200 * k} ${top + 14 * k} ${x + 330 * k} ${top + 18 * k}" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="${10 * k}" stroke-linecap="round"/>`;
+  // 화면
+  s += `<rect x="${x + 80 * k}" y="${top + 55 * k}" width="${540 * k}" height="${360 * k}" rx="${34 * k}" fill="#0b3d5c"/>`;
+  s += `<rect x="${x + 95 * k}" y="${top + 70 * k}" width="${510 * k}" height="${330 * k}" rx="${26 * k}" fill="url(#${id}s)"/>`;
+  // 화면 속 게임
+  let g = '';
+  const px = 7 * k, inv = SP.inv;
+  [[C.pink, 0], [C.cyan, 1], [C.lime, 2]].forEach(([c, r]) => { for (let i = 0; i < 4; i++) g += sprite(inv, { a: c }, px, x + 150 * k + i * 105 * k, top + 110 * k + r * 75 * k); });
+  g += sprite(['....a....', '...aaa...', '.aaaaaaa.', 'aaaaaaaaa'], { a: C.lime }, px, x + 318 * k, top + 350 * k);
+  g += R(x + 345 * k, top + 300 * k, 5 * k, 22 * k, C.text) + R(x + 230 * k, top + 255 * k, 5 * k, 18 * k, C.pink);
+  g += T(x + 120 * k, top + 100 * k, 18 * k, C.lime, 'SCORE 004200', { f: 'JB', w: 800 }) + T(x + 580 * k, top + 100 * k, 18 * k, C.pink, '♥♥♥', { f: 'JB', w: 800, anchor: 'end' });
+  s += `<g clip-path="url(#${id}c)">${g}<rect x="${x}" y="${top}" width="${w}" height="${h}" fill="url(#scan)"/></g>`;
+  s += `<path d="M${x + 120 * k} ${top + 90 * k}Q${x + 200 * k} ${top + 80 * k} ${x + 260 * k} ${top + 85 * k}L${x + 150 * k} ${top + 200 * k}Z" fill="#fff" opacity=".08"/>`;
+  // 아래 로고/버튼
+  s += T(cx, top + 462 * k, 22 * k, '#0b3d5c', 'HAEWON', { f: 'JB', w: 800, anchor: 'middle', ls: 6 * k });
+  s += `<circle cx="${x + w - 110 * k}" cy="${top + 455 * k}" r="${10 * k}" fill="${C.lime}" stroke="#0b3d5c" stroke-width="${3 * k}"/>`;
+  return s;
+}
+// 플로피 디스크
+function floppy(x, y, sz, col, label, rot) {
+  const k = sz / 100;
+  return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${k})">` +
+    `<path d="M0 0H84L100 16V100H0Z" fill="${col}" stroke="#1a0f4a" stroke-width="4"/>` +
+    `<rect x="22" y="0" width="52" height="32" fill="#d9dbe8" stroke="#1a0f4a" stroke-width="4"/><rect x="56" y="5" width="11" height="22" fill="#1a0f4a"/>` +
+    `<rect x="14" y="48" width="72" height="46" rx="3" fill="#fff" stroke="#1a0f4a" stroke-width="3"/>` +
+    T(50, 66, 11, '#1a0f4a', label, { f: 'JB', w: 800, anchor: 'middle' }) + line(22, 76, 78, 76, '#c3baf0', 2.5) + line(22, 85, 70, 85, '#c3baf0', 2.5) + '</g>';
+}
+// 마우스 커서 (윈도우 화살표)
+const cursorArrow = (x, y, sz, rot = 0) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${sz / 100})"><path d="M0 0V78L20 60L34 92L48 86L34 55H60Z" fill="#fff" stroke="#000" stroke-width="5" stroke-linejoin="round"/></g>`;
+// 윈도우 대화상자 (코인 시스템)
+function dialog(x, y, w, h, title, k, body) {
+  const tb = 40 * k;
+  let s = `<rect x="${x + 10 * k}" y="${y + 12 * k}" width="${w}" height="${h}" rx="${8 * k}" fill="#000" opacity=".3"/>`;
+  s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${8 * k}" fill="#efeaff" stroke="#1a0f4a" stroke-width="${4 * k}"/>`;
+  s += `<path d="M${x} ${y + 8 * k}a${8 * k} ${8 * k} 0 0 1 ${8 * k} ${-8 * k}h${w - 16 * k}a${8 * k} ${8 * k} 0 0 1 ${8 * k} ${8 * k}v${tb - 8 * k}h${-w}z" fill="url(#bar)" stroke="#1a0f4a" stroke-width="${4 * k}"/>`;
+  s += T(x + 16 * k, y + tb * 0.7, 22 * k, '#fff', title, { f: 'JB', w: 800 });
+  const bs = 24 * k, bx = x + w - bs - 10 * k, by = y + (tb - bs) / 2;
+  s += `<rect x="${bx}" y="${by}" width="${bs}" height="${bs}" rx="${3 * k}" fill="#efeaff" stroke="#1a0f4a" stroke-width="${3 * k}"/>` + line(bx + 7 * k, by + 7 * k, bx + bs - 7 * k, by + bs - 7 * k, '#1a0f4a', 3.5 * k) + line(bx + bs - 7 * k, by + 7 * k, bx + 7 * k, by + bs - 7 * k, '#1a0f4a', 3.5 * k);
+  return s + body(x, y + tb);
+}
+const okBtn = (cx, y, k, label = 'OK') => `<rect x="${cx - 70 * k}" y="${y}" width="${140 * k}" height="${44 * k}" rx="${6 * k}" fill="${C.lime}" stroke="#1a0f4a" stroke-width="${4 * k}"/>` + T(cx, y + 31 * k, 22 * k, '#1a0f4a', label, { f: 'JB', w: 800, anchor: 'middle' });
+// 원근 그리드 바닥
+function floor(W, hy, H, vx, col) {
+  let g = ''; const n = 22;
+  for (let i = -n; i <= n; i++) g += `<path d="M${vx + i * W / n * 0.08} ${hy}L${vx + i * W / n * 1.4} ${H}"/>`;
+  for (let j = 1; j <= 7; j++) { const t = Math.pow(j / 7, 1.8); g += `<path d="M0 ${hy + (H - hy) * t}H${W}"/>`; }
+  return `<defs><linearGradient id="fl${cid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity="0"/><stop offset="1" stop-color="${col}" stop-opacity=".55"/></linearGradient><mask id="fm${cid}"><rect x="0" y="${hy}" width="${W}" height="${H - hy}" fill="url(#fl${cid})"/></mask></defs><g mask="url(#fm${cid++})" stroke="${col}" stroke-width="${W > 2000 ? 3 : 1.4}" fill="none">${g}</g>`;
+}
+// 윈98 작업표시줄 (부스 구조)
+function taskbar(x, y, w, h, k, tabs, clock) {
+  let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${8 * k}" fill="#24125e" stroke="#4b36a8" stroke-width="${3 * k}"/>`;
+  const sw = 190 * k; s += `<rect x="${x + 8 * k}" y="${y + 8 * k}" width="${sw}" height="${h - 16 * k}" rx="${6 * k}" fill="${C.lime}"/>` +
+    sprite(['aa.bb', 'aa.bb', '.....', 'cc.dd', 'cc.dd'], { a: C.pink, b: C.cyan, c: C.gold, d: '#1a0f4a' }, 5 * k, x + 26 * k, y + h / 2 - 12 * k) + T(x + 70 * k, y + h / 2 + 10 * k, 28 * k, '#1a0f4a', 'START', { f: 'JB', w: 800 });
+  const cw = 200 * k; s += `<rect x="${x + w - cw - 8 * k}" y="${y + 8 * k}" width="${cw}" height="${h - 16 * k}" rx="${6 * k}" fill="none" stroke="#4b36a8" stroke-width="${3 * k}"/>` + T(x + w - cw / 2 - 8 * k, y + h / 2 + 10 * k, 28 * k, C.mute, clock, { f: 'JB', w: 800, anchor: 'middle' });
+  const tx0 = x + sw + 24 * k, tw = (w - sw - cw - 48 * k - (tabs.length - 1) * 12 * k) / tabs.length;
+  tabs.forEach((t, i) => {
+    const tx = tx0 + i * (tw + 12 * k);
+    s += `<rect x="${tx}" y="${y + 8 * k}" width="${tw}" height="${h - 16 * k}" rx="${6 * k}" fill="${t.c}" fill-opacity="${t.on ? 0.95 : 0.14}" stroke="${t.c}" stroke-width="${3 * k}"/>`;
+    s += R(tx + 18 * k, y + h / 2 - 9 * k, 18 * k, 18 * k, t.on ? '#1a0f4a' : t.c);
+    s += T(tx + 52 * k, y + h / 2 + 10 * k, 27 * k, t.on ? '#1a0f4a' : C.text, t.t, { w: 800 }) ;
+    if (t.e) s += T(tx + tw - 18 * k, y + h / 2 + 9 * k, 20 * k, t.on ? '#1a0f4a' : t.c, t.e, { f: 'JB', w: 800, anchor: 'end' });
+  });
+  return s;
+}
+const TABS = [
+  { t: '액티비티', e: 'ZONE 01', c: C.cyan }, { t: 'PC SPACE', e: 'ZONE 02', c: C.pink },
+  { t: '피지컬', e: 'ZONE 03', c: C.gold }, { t: '코인 → 간식', e: 'COIN', c: C.lime, on: true },
+];
+
 // ================= 현수막 5000 x 900 =================
 function wide() {
-  const W = 5000, H = 900, M = 110, cx = W / 2;
-  let s = `<ellipse cx="${cx}" cy="430" rx="1900" ry="420" fill="url(#glow)"/>`;
-  s += codeBlock(M + 80, 250, 30, 52, CODE_L, 0.22) + codeBlock(W - M - 820, 250, 30, 52, CODE_R, 0.22);
-  // 상단: 프로그래밍부 정체성
+  const W = 5000, H = 900, M = 110, cx = 2560;
+  let s = floor(W, 610, H, cx, C.cyan);
+  s += `<ellipse cx="${cx}" cy="380" rx="1300" ry="330" fill="url(#glow)"/>`;
+  s += codeBlock(W - M - 760, 640, 24, 40, CODE_R.slice(2, 7), 0.0);
+  // 상단
   s += chip(M, 112, 'PROGRAMMING CLUB', 30) + T(M + 400, 113, 40, C.text, '해원고등학교 프로그래밍부', { w: 800 });
   s += hud(W - M, 113, 30, 'end');
   s += line(M, 150, W - M, 150, C.line, 2.5);
-  // 타이틀
-  s += prompt(cx, 205, 32, 'middle');
-  s += glitchTitle(cx, 428, 245, '해원 아케이드', STRIPS);
-  s += T(cx, 490, 40, 'url(#holo)', 'H A E W O N   A R C A D E', { f: 'JB', w: 800, anchor: 'middle' });
-  s += loading(cx, 538, 21);
-  s += star4(1650, 470, 26, C.text, .9) + star4(1600, 430, 12, C.lime) + star4(3330, 250, 22, C.text, .9) + star4(3380, 290, 10, C.pink);
-  // 픽셀 그래픽
-  s += sp('inv', 11, 1310, 235) + sp('coin', 9, 1440, 365) + sp('heart', 8, 1290, 400, .9);
-  s += sp('ghost', 9, 3480, 228) + sp('joy', 9, 3650, 360) + sp('inv', 6, 3700, 215, .9, { a: C.cyan });
-  // 부스 구조 → 코인
-  const bw = 620, gap = 90, bx0 = cx - (4 * bw + 3 * gap) / 2, by = 580, bh = 182, tb = 36;
-  ZONES.forEach((z, i) => {
-    const x = bx0 + i * (bw + gap), last = i === 3;
-    s += win(x, by, bw, bh, z.f, tb, last, z.c);
-    s += T(x + 30, by + tb + 66, 40, C.text, z.t, { w: 800 }) + T(x + 30, by + tb + 110, 24, C.mute, z.d, { w: 500 });
-    if (i < 3) s += T(x + bw + gap / 2, by + bh / 2 + 28, 44, i === 2 ? C.lime : C.faint, i === 2 ? '→' : '+', { f: 'JB', w: 800, anchor: 'middle' });
+  // 왼쪽: CRT 모니터 + 플로피 + 커서
+  s += crt(900, 200, 760);
+  s += floppy(260, 470, 150, C.pink, 'GAME.EXE', -14) + floppy(1350, 520, 120, C.gold, 'ARDUINO', 12);
+  s += sp('inv', 10, 330, 230, 1, { a: C.lime }) + star4(1420, 260, 30, C.text, .95) + star4(1470, 310, 12, C.cyan) + star4(250, 700, 18, C.text, .8);
+  // 가운데: 타이틀
+  s += prompt(cx, 215, 32, 'middle');
+  s += glitchTitle(cx, 430, 240, '해원 아케이드', STRIPS);
+  s += T(cx, 492, 40, 'url(#holo)', 'H A E W O N   A R C A D E', { f: 'JB', w: 800, anchor: 'middle' });
+  s += loading(cx, 545, 21);
+  s += sp('heart', 7, cx - 210, 600) + sp('coin', 6, cx - 90, 594) + sp('inv', 6, cx + 30, 600, 1, { a: C.cyan }) + sp('ghost', 5, cx + 140, 596);
+  s += T(cx, 712, 26, C.mute, span('GAMES  ', { fill: C.lime, f: 'JB', w: 800 }) + esc(GAMES.join(', ')) + ' 외 다수', { w: 500, anchor: 'middle', raw: true });
+  // 오른쪽: 코인 시스템 대화상자
+  const dx = 3800, dy = 205, dw = 900, dh = 440;
+  s += dialog(dx, dy, dw, dh, 'coin_system.exe', 1, (x, y) => {
+    let b = sp('coin', 11, x + 40, y + 40);
+    b += T(x + 200, y + 78, 44, '#1a0f4a', '코인 모아서 간식 GET!', { w: 900 });
+    b += T(x + 200, y + 120, 25, '#5b4c9a', '체험할 때마다 운영진이 QR 스캔으로 적립', { w: 600 });
+    COIN.forEach((t, i) => { const bx = x + 40 + i * 210; b += `<rect x="${bx}" y="${y + 175}" width="190" height="96" rx="8" fill="#fff" stroke="#1a0f4a" stroke-width="3"/>` + T(bx + 18, y + 210, 20, [C.cyan, C.pink, '#e0a800', '#6fae00'][i], `STEP 0${i + 1}`, { f: 'JB', w: 800 }) + T(bx + 18, y + 251, 27, '#1a0f4a', t, { w: 800 }); if (i < 3) b += T(bx + 200, y + 232, 22, '#1a0f4a', '›', { f: 'JB', w: 800, anchor: 'middle' }); });
+    b += okBtn(x + dw / 2, y + 300, 1, 'OK !');
+    return b;
   });
-  s += T(cx, 828, 26, C.mute, span('GAMES  ', { fill: C.lime, f: 'JB', w: 800 }) + esc(GAMES.join(', ')) + ' 외 다수', { w: 500, anchor: 'middle', raw: true });
+  s += cursorArrow(dx + dw / 2 + 40, dy + 40 + 330, 70, -8);
+  s += sp('ghost', 8, 4760, 180) + floppy(4700, 560, 120, C.cyan, 'COIN.DAT', 10) + star4(3720, 220, 26, C.text, .9) + star4(3760, 650, 14, C.lime);
+  // 하단 작업표시줄 = 부스 구조
+  s += taskbar(M, 770, W - 2 * M, 84, 1, TABS, '12:00 PM');
   s += scan(W, H);
   return svgWrap(W, H, s);
 }
 
 // ================= 배너 600 x 1800 =================
 function tall() {
-  const W = 600, H = 1800, M = 46, cx = W / 2;
-  let s = `<ellipse cx="${cx}" cy="560" rx="420" ry="420" fill="url(#glow)"/>`;
-  s += chip(cx, 112, 'PROGRAMMING CLUB', 17, 'middle') + T(cx, 166, 28, C.text, '해원고등학교 프로그래밍부', { w: 800, anchor: 'middle' });
-  s += line(M, 205, W - M, 205, C.line, 1.5) + hud(cx, 245, 13.5, 'middle');
-  s += T(cx, 300, 15, C.mute, span('C:\\HAEWON\\PROGRAMMING_CLUB', { fill: C.mute }) + span('>', { fill: C.lime }) + span(' run arcade.exe', { fill: C.text }), { f: 'JB', w: 500, anchor: 'middle', raw: true });
-  s += glitchTitle(cx, 545, 205, '해원', STRIPS, false);
-  s += glitchTitle(cx + 12, 690, 112, '아케이드', [[0, 0.45, 0], [0.45, 0.52, -0.04], [0.52, 1.1, 0]]);
-  s += T(cx, 772, 27, 'url(#holo)', 'H A E W O N  A R C A D E', { f: 'JB', w: 800, anchor: 'middle' });
-  s += sp('inv', 5.5, 62, 360) + sp('ghost', 4, 492, 316) + star4(548, 610, 15, C.text, .9) + star4(575, 640, 6, C.lime) + star4(56, 640, 12, C.text, .9);
-  s += sp('heart', 5, 150, 820) + sp('coin', 5, 220, 815) + sp('inv', 5, 300, 822, 1, { a: C.cyan }) + sp('joy', 5, 375, 812);
-  s += loading(cx, 905, 12.5, 16, 15);
-  // 부스 구조
-  s += T(cx, 962, 14, C.lime, 'BOOTH MAP', { f: 'JB', w: 800, anchor: 'middle', ls: 2 });
-  ZONES.slice(0, 3).forEach((z, i) => {
-    const y = 982 + i * 128, tb = 24;
-    s += win(M, y, W - 2 * M, 116, z.f, tb, false, z.c);
-    s += T(M + 20, y + tb + 42, 25, C.text, z.t, { w: 800 }) + T(M + 20, y + tb + 72, 15, C.mute, z.d, { w: 500 });
+  const W = 600, H = 1800, M = 40, cx = W / 2;
+  let s = floor(W, 1180, 1400, cx, C.cyan);
+  s += `<ellipse cx="${cx}" cy="520" rx="420" ry="360" fill="url(#glow)"/>`;
+  s += chip(cx, 100, 'PROGRAMMING CLUB', 17, 'middle') + T(cx, 152, 28, C.text, '해원고등학교 프로그래밍부', { w: 800, anchor: 'middle' });
+  s += line(M, 186, W - M, 186, C.line, 1.5) + hud(cx, 222, 13.5, 'middle');
+  s += T(cx, 278, 15, C.mute, span('C:\\HAEWON\\PROGRAMMING_CLUB', { fill: C.mute }) + span('>', { fill: C.lime }) + span(' run arcade.exe', { fill: C.text }), { f: 'JB', w: 500, anchor: 'middle', raw: true });
+  s += glitchTitle(cx, 505, 200, '해원', STRIPS, false);
+  s += glitchTitle(cx + 12, 645, 108, '아케이드', [[0, 0.45, 0], [0.45, 0.52, -0.04], [0.52, 1.1, 0]]);
+  s += T(cx, 715, 26, 'url(#holo)', 'H A E W O N  A R C A D E', { f: 'JB', w: 800, anchor: 'middle' });
+  s += sp('inv', 5.5, 52, 330) + sp('ghost', 4, 496, 300) + star4(552, 580, 14, C.text, .9) + star4(48, 600, 11, C.text, .9);
+  // CRT + 소품
+  s += crt(cx, 770, 400);
+  s += floppy(40, 1010, 82, C.pink, 'GAME.EXE', -14) + floppy(482, 1040, 72, C.gold, 'ARDUINO', 12);
+  s += star4(520, 800, 16, C.text, .9) + star4(548, 830, 6, C.cyan) + sp('heart', 4, 70, 820) + sp('coin', 4, 500, 940);
+  s += loading(cx, 1150, 12, 16, 15);
+  // 부스 구조 (작은 탭 2x2)
+  s += T(cx, 1205, 13, C.lime, 'BOOTH MAP', { f: 'JB', w: 800, anchor: 'middle', ls: 2 });
+  TABS.forEach((t, i) => {
+    const bw = (W - 2 * M - 12) / 2, x = M + (i % 2) * (bw + 12), y = 1222 + Math.floor(i / 2) * 54;
+    s += `<rect x="${x}" y="${y}" width="${bw}" height="44" rx="6" fill="${t.c}" fill-opacity="${t.on ? 0.95 : 0.14}" stroke="${t.c}" stroke-width="2"/>`;
+    s += R(x + 12, y + 16, 12, 12, t.on ? '#1a0f4a' : t.c) + T(x + 34, y + 29, 17, t.on ? '#1a0f4a' : C.text, t.t, { w: 800 }) + T(x + bw - 12, y + 28, 11, t.on ? '#1a0f4a' : t.c, t.e, { f: 'JB', w: 800, anchor: 'end' });
   });
-  s += T(cx, 1390, 20, C.lime, '↓', { f: 'JB', w: 800, anchor: 'middle' });
-  const cy0 = 1404, tb = 24;
-  s += win(M, cy0, W - 2 * M, 200, 'C:\\COIN\\snack_exchange.exe', tb, true, C.lime);
-  s += T(M + 20, cy0 + tb + 42, 25, C.text, '코인 모아 간식 교환', { w: 800 });
-  COIN.forEach((t, i) => { const x = M + 20 + (i % 2) * 250, y = cy0 + tb + 84 + Math.floor(i / 2) * 32; s += T(x, y, 16.5, C.text, span(`0${i + 1}  `, { fill: C.lime, f: 'JB', w: 800 }) + esc(t), { w: 600, raw: true }); });
-  s += T(M + 20, cy0 + tb + 158, 13.5, C.mute, '체험할 때마다 운영진이 QR 스캔으로 코인 적립', { w: 500 });
-  s += T(cx, 1642, 13, C.lime, 'GAMES', { f: 'JB', w: 800, anchor: 'middle', ls: 2 });
-  s += T(cx, 1668, 15, C.mute, GAMES.slice(0, 4).join(', ') + ',', { w: 500, anchor: 'middle' }) + T(cx, 1691, 15, C.mute, GAMES.slice(4).join(', ') + ' 외 다수', { w: 500, anchor: 'middle' });
-  s += line(M, 1722, W - M, 1722, C.line, 1.5) + T(cx, 1754, 12, C.faint, '© 1999–2026 HAEWON PROGRAMMING CLUB · BEST VIEWED IN 800×600', { f: 'JB', w: 500, anchor: 'middle' });
+  // 코인 대화상자
+  s += dialog(M, 1350, W - 2 * M, 250, 'coin_system.exe', 0.6, (x, y) => {
+    let b = sp('coin', 6.5, x + 22, y + 22);
+    b += T(x + 112, y + 52, 25, '#1a0f4a', '코인 모아서 간식 GET!', { w: 900 }) + T(x + 112, y + 76, 13.5, '#5b4c9a', '체험할 때마다 QR 스캔으로 코인 적립', { w: 600 });
+    COIN.forEach((t, i) => { const bw = (W - 2 * M - 44 - 18) / 4, bx = x + 22 + i * (bw + 6); b += `<rect x="${bx}" y="${y + 104}" width="${bw}" height="58" rx="5" fill="#fff" stroke="#1a0f4a" stroke-width="2"/>` + T(bx + bw / 2, y + 124, 10.5, [C.cyan, C.pink, '#e0a800', '#6fae00'][i], `STEP 0${i + 1}`, { f: 'JB', w: 800, anchor: 'middle' }) + T(bx + bw / 2, y + 149, 14.5, '#1a0f4a', t, { w: 800, anchor: 'middle' }); });
+    b += okBtn(x + (W - 2 * M) / 2, y + 176, 0.6, 'OK !');
+    return b;
+  });
+  s += cursorArrow(cx + 30, 1585, 40, -8);
+  // 게임 + 하단 작업표시줄
+  s += T(cx, 1642, 12, C.lime, 'GAMES', { f: 'JB', w: 800, anchor: 'middle', ls: 2 });
+  s += T(cx, 1666, 14.5, C.mute, GAMES.slice(0, 4).join(', ') + ',', { w: 500, anchor: 'middle' }) + T(cx, 1688, 14.5, C.mute, GAMES.slice(4).join(', ') + ' 외 다수', { w: 500, anchor: 'middle' });
+  const ty = 1716, th = 44;
+  s += `<rect x="${M}" y="${ty}" width="${W - 2 * M}" height="${th}" rx="5" fill="#24125e" stroke="#4b36a8" stroke-width="2"/>`;
+  s += `<rect x="${M + 5}" y="${ty + 5}" width="96" height="${th - 10}" rx="4" fill="${C.lime}"/>` + sprite(['aa.bb', 'aa.bb', '.....', 'cc.dd', 'cc.dd'], { a: C.pink, b: C.cyan, c: C.gold, d: '#1a0f4a' }, 3, M + 14, ty + 14) + T(M + 38, ty + 28, 15, '#1a0f4a', 'START', { f: 'JB', w: 800 });
+  s += T(cx + 40, ty + 28, 11, C.mute, '© 1999–2026 HAEWON PROGRAMMING CLUB', { f: 'JB', w: 500, anchor: 'middle' }) + T(W - M - 12, ty + 28, 13, C.mute, '12:00', { f: 'JB', w: 800, anchor: 'end' });
   s += scan(W, H);
   return svgWrap(W, H, s);
 }
