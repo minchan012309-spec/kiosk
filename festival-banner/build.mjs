@@ -472,28 +472,23 @@ function posterFun(a3) {
 // ================= 현수막 2300 x 800 (부스명 + 출구/입구) =================
 function wide2() {
   const W = 2300, H = 800, cx = W / 2;
-  let s = floor(W, 560, H, cx, C.cyan);
-  s += `<ellipse cx="${cx}" cy="330" rx="1000" ry="300" fill="url(#glow)"/>`;
-  s += chip(cx, 88, 'PROGRAMMING CLUB', 22, 'middle') + T(cx, 140, 30, C.text, '해원고등학교 프로그래밍부', { w: 800, anchor: 'middle' });
-  s += glitchTitle(cx, 400, 225, '해원 아케이드', STRIPS);
-  s += T(cx, 470, 40, 'url(#holo)', 'H A E W O N   A R C A D E', { f: 'JB', w: 800, anchor: 'middle' });
-  // 양옆 그래픽
-  s += sp('inv', 9, 110, 190, 1, { a: C.lime }) + sp('ghost', 8, 2070, 175) + sp('coin', 7, 150, 360) + sp('heart', 8, 2085, 360);
-  s += floppy(70, 470, 110, C.pink, 'GAME.EXE', -14) + floppy(2120, 460, 100, C.gold, 'ARDUINO', 12);
-  s += star4(300, 120, 22, C.text, .95) + star4(340, 160, 9, C.cyan) + star4(2000, 110, 20, C.text, .95) + star4(1960, 300, 9, C.pink) + star4(330, 470, 14, C.text, .8);
-  // 아래: 출구 / 입구
-  const pw = 640, ph = 130, py = 600, r = 16;
-  const arrow = (x, y, sz, col, left) => `<g transform="translate(${x} ${y}) ${left ? 'scale(-1 1)' : ''} scale(${sz / 100})"><path d="M8 37H50V14L93 50L50 86V63H8Z" transform="translate(-50 -50)" fill="${col}" stroke="#1a0f4a" stroke-width="4" stroke-linejoin="round"/></g>`;
-  // EXIT (왼쪽)
-  const ex = 90;
-  s += glass(ex, py, pw, ph, r, C.pink, false, 4);
-  s += arrow(ex + 80, py + ph / 2, 100, C.pink, true);
-  s += T(ex + 160, py + 84, 64, C.text, '출구', { w: 900 }) + T(ex + 320, py + 82, 52, C.pink, 'EXIT', { f: 'JB', w: 800, ls: 6 });
-  // ENTRANCE (오른쪽)
-  const nx = W - 90 - pw;
-  s += glass(nx, py, pw, ph, r, C.lime, true, 4);
-  s += arrow(nx + pw - 80, py + ph / 2, 100, '#1a0f4a', false);
-  s += T(nx + pw - 160, py + 84, 64, '#1a0f4a', '입구', { w: 900, anchor: 'end' }) + T(nx + pw - 320, py + 82, 44, '#1a0f4a', 'ENTRANCE', { f: 'JB', w: 800, anchor: 'end', ls: 3 });
+  let s = floor(W, 600, H, cx, C.cyan);
+  s += `<ellipse cx="${cx}" cy="400" rx="1000" ry="320" fill="url(#glow)"/>`;
+  s += chip(cx, 112, 'PROGRAMMING CLUB', 22, 'middle') + T(cx, 166, 30, C.text, '해원고등학교 프로그래밍부', { w: 800, anchor: 'middle' });
+  s += glitchTitle(cx, 455, 245, '해원 아케이드', STRIPS);
+  s += T(cx, 532, 42, 'url(#holo)', 'H A E W O N   A R C A D E', { f: 'JB', w: 800, anchor: 'middle' });
+  s += sp('heart', 7, cx - 190, 600) + sp('coin', 6, cx - 85, 594) + sp('inv', 6, cx + 20, 601, 1, { a: C.cyan }) + sp('ghost', 5, cx + 125, 596);
+  // 양옆 그래픽 (위쪽)
+  s += sp('inv', 9, 120, 120, 1, { a: C.lime }) + sp('ghost', 8, 2060, 110) + sp('coin', 7, 300, 300) + sp('heart', 8, 1930, 310);
+  s += floppy(110, 270, 110, C.pink, 'GAME.EXE', -14) + floppy(2090, 260, 100, C.gold, 'ARDUINO', 12);
+  s += star4(330, 110, 22, C.text, .95) + star4(370, 150, 9, C.cyan) + star4(1980, 200, 20, C.text, .95) + star4(1950, 160, 9, C.pink) + star4(480, 470, 14, C.text, .8) + star4(1900, 520, 14, C.text, .8);
+  // 아래: 출구(왼쪽) / 입구(오른쪽) — 바로 아래 문을 가리키는 ↓ 화살표
+  const down = (x, y, sz, col) => `<g transform="translate(${x} ${y}) rotate(90) scale(${sz / 100})"><path d="M8 37H50V14L93 50L50 86V63H8Z" transform="translate(-46 -46)" fill="#1a0f4a"/><path d="M8 37H50V14L93 50L50 86V63H8Z" transform="translate(-50 -50)" fill="${col}" stroke="#1a0f4a" stroke-width="3.5" stroke-linejoin="round"/></g>`;
+  const ay = 672;
+  s += down(170, ay, 170, C.pink);
+  s += T(280, ay + 2, 84, C.text, '출구', { w: 900 }) + T(284, ay + 62, 46, C.pink, 'EXIT', { f: 'JB', w: 800, ls: 10 });
+  s += down(W - 170, ay, 170, C.lime);
+  s += T(W - 280, ay + 2, 84, C.text, '입구', { w: 900, anchor: 'end' }) + T(W - 284, ay + 62, 46, C.lime, 'ENTRANCE', { f: 'JB', w: 800, anchor: 'end', ls: 4 });
   s += scan(W, H);
   return svgWrap(W, H, s);
 }
