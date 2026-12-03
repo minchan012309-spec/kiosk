@@ -29,7 +29,7 @@ function T(x, y, size, fill, txt, o = {}) {
 }
 const span = (txt, o = {}) => `<tspan${o.fill ? ` fill="${o.fill}"` : ''}${o.f ? ` font-family="${o.f}"` : ''}${o.w ? ` font-weight="${o.w}"` : ''}${o.dx ? ` dx="${o.dx}"` : ''}>${esc(txt)}</tspan>`;
 // 납작한(장평 넓고 높이 낮은) 글자
-const flat = (x, y, size, fill, txt, o = {}) => `<g transform="translate(${x} ${y}) scale(1.32 0.8)">${T(0, 0, size, fill, txt, { ...o, w: 900, ls: size * 0.02 })}</g>`;
+const flat = (x, y, size, fill, txt, o = {}) => T(x, y, size * 1.25, fill, txt, { ...o, f: 'SLOW', w: 400 });
 const R = (x, y, w, h, f, o = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${o}/>`;
 const line = (x1, y1, x2, y2, c, w, o = '') => `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${c}" stroke-width="${w}" ${o}/>`;
 
@@ -150,7 +150,7 @@ const defs = `<defs><radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offse
 function svgWrap(W, H, body, pw = W, ph = H) {
   const ff = (n, f, w) => `@font-face{font-family:'${n}';font-weight:${w};src:url(data:font/woff2;base64,${font(f)}) format('woff2')}`;
   const css = [ff('PL', 'Paperlogy-4Regular.woff2', 400), ff('PL', 'Paperlogy-5Medium.woff2', 500), ff('PL', 'Paperlogy-6SemiBold.woff2', 600), ff('PL', 'Paperlogy-7Bold.woff2', 700), ff('PL', 'Paperlogy-8ExtraBold.woff2', 800), ff('PL', 'Paperlogy-9Black.woff2', 900),
-    ff('JB', 'jetbrains-mono-latin-500-normal.woff2', 500), ff('JB', 'jetbrains-mono-latin-800-normal.woff2', 800), 'text{white-space:pre}'].join('\n');
+    ff('SLOW', 'neurimboGothicRegular.woff2', 400), ff('JB', 'jetbrains-mono-latin-500-normal.woff2', 500), ff('JB', 'jetbrains-mono-latin-800-normal.woff2', 800), 'text{white-space:pre}'].join('\n');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${pw}mm" height="${ph}mm" viewBox="0 0 ${W} ${H}"><style>${css}</style>${defs}<rect width="${W}" height="${H}" fill="url(#bgG)"/><ellipse cx="${W * 0.18}" cy="${H * 0.95}" rx="${Math.max(W, H) * 0.45}" ry="${Math.max(W, H) * 0.3}" fill="url(#gP)"/><ellipse cx="${W * 0.85}" cy="${H * 0.08}" rx="${Math.max(W, H) * 0.42}" ry="${Math.max(W, H) * 0.28}" fill="url(#gC)"/><rect width="${W}" height="${H}" fill="url(#grid${W > H ? 'W' : 'T'})"/>${body}</svg>`;
 }
 
@@ -476,9 +476,9 @@ function wide2() {
   const W = 2300, H = 800, cx = W / 2;
   let s = floor(W, 600, H, cx, C.cyan);
   s += `<ellipse cx="${cx}" cy="400" rx="1000" ry="320" fill="url(#glow)"/>`;
-  s += chip(cx, 112, 'PROGRAMMING CLUB', 22, 'middle') + flat(cx, 166, 30, C.text, '해원고등학교 프로그래밍부', { anchor: 'middle' });
-  s += glitchTitle(cx, 455, 245, '해원 아케이드', STRIPS);
-  s += T(cx, 532, 42, 'url(#holo)', 'H A E W O N   A R C A D E', { f: 'JB', w: 800, anchor: 'middle' });
+  s += chip(cx, 100, 'PROGRAMMING CLUB', 22, 'middle') + flat(cx, 172, 46, C.text, '해원고등학교 프로그래밍부', { anchor: 'middle' });
+  s += glitchTitle(cx, 465, 265, '해원 아케이드', STRIPS);
+  s += T(cx, 540, 42, 'url(#holo)', 'H A E W O N   A R C A D E', { f: 'JB', w: 800, anchor: 'middle' });
   s += sp('heart', 7, cx - 190, 600) + sp('coin', 6, cx - 85, 594) + sp('inv', 6, cx + 20, 601, 1, { a: C.cyan }) + sp('ghost', 5, cx + 125, 596);
   // 양옆 그래픽 (위쪽)
   s += sp('inv', 9, 120, 120, 1, { a: C.lime }) + sp('ghost', 8, 2060, 110) + sp('coin', 7, 300, 300) + sp('heart', 8, 1930, 310);
