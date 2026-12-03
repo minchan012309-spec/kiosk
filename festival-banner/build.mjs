@@ -481,14 +481,14 @@ function wide2() {
   // 양옆 그래픽 (위쪽)
   s += sp('inv', 9, 120, 120, 1, { a: C.lime }) + sp('ghost', 8, 2060, 110) + sp('coin', 7, 300, 300) + sp('heart', 8, 1930, 310);
   s += floppy(110, 270, 110, C.pink, 'GAME.EXE', -14) + floppy(2090, 260, 100, C.gold, 'ARDUINO', 12);
-  s += star4(330, 110, 22, C.text, .95) + star4(370, 150, 9, C.cyan) + star4(1980, 200, 20, C.text, .95) + star4(1950, 160, 9, C.pink) + star4(480, 470, 14, C.text, .8) + star4(1900, 520, 14, C.text, .8);
+  s += star4(330, 110, 22, C.text, .95) + star4(370, 150, 9, C.cyan) + star4(1980, 200, 20, C.text, .95) + star4(1950, 160, 9, C.pink) + star4(300, 470, 14, C.text, .8) + star4(2000, 470, 14, C.text, .8);
   // 아래: 출구(왼쪽) / 입구(오른쪽) — 바로 아래 문을 가리키는 ↓ 화살표
   const down = (x, y, sz, col) => `<g transform="translate(${x} ${y}) rotate(90) scale(${sz / 100})"><path d="M8 37H50V14L93 50L50 86V63H8Z" transform="translate(-46 -46)" fill="#1a0f4a"/><path d="M8 37H50V14L93 50L50 86V63H8Z" transform="translate(-50 -50)" fill="${col}" stroke="#1a0f4a" stroke-width="3.5" stroke-linejoin="round"/></g>`;
   const ay = 672;
-  s += down(170, ay, 170, C.pink);
-  s += T(280, ay + 2, 84, C.text, '출구', { w: 900 }) + T(284, ay + 62, 46, C.pink, 'EXIT', { f: 'JB', w: 800, ls: 10 });
-  s += down(W - 170, ay, 170, C.lime);
-  s += T(W - 280, ay + 2, 84, C.text, '입구', { w: 900, anchor: 'end' }) + T(W - 284, ay + 62, 46, C.lime, 'ENTRANCE', { f: 'JB', w: 800, anchor: 'end', ls: 4 });
+  s += down(470, ay, 170, C.pink);
+  s += T(580, ay + 2, 84, C.text, '출구', { w: 900 }) + T(584, ay + 62, 46, C.pink, 'EXIT', { f: 'JB', w: 800, ls: 10 });
+  s += down(W - 470, ay, 170, C.lime);
+  s += T(W - 580, ay + 2, 84, C.text, '입구', { w: 900, anchor: 'end' }) + T(W - 584, ay + 62, 46, C.lime, 'ENTRANCE', { f: 'JB', w: 800, anchor: 'end', ls: 4 });
   s += scan(W, H);
   return svgWrap(W, H, s);
 }
