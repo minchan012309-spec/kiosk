@@ -28,6 +28,8 @@ function T(x, y, size, fill, txt, o = {}) {
   return `<text ${a.join(' ')}>${o.raw ? txt : esc(txt)}</text>`;
 }
 const span = (txt, o = {}) => `<tspan${o.fill ? ` fill="${o.fill}"` : ''}${o.f ? ` font-family="${o.f}"` : ''}${o.w ? ` font-weight="${o.w}"` : ''}${o.dx ? ` dx="${o.dx}"` : ''}>${esc(txt)}</tspan>`;
+// 납작한(장평 넓고 높이 낮은) 글자
+const flat = (x, y, size, fill, txt, o = {}) => `<g transform="translate(${x} ${y}) scale(1.32 0.8)">${T(0, 0, size, fill, txt, { ...o, w: 900, ls: size * 0.02 })}</g>`;
 const R = (x, y, w, h, f, o = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${o}/>`;
 const line = (x1, y1, x2, y2, c, w, o = '') => `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${c}" stroke-width="${w}" ${o}/>`;
 
@@ -249,7 +251,7 @@ function wide() {
   s += `<ellipse cx="${cx}" cy="380" rx="1300" ry="330" fill="url(#glow)"/>`;
   s += codeBlock(W - M - 760, 640, 24, 40, CODE_R.slice(2, 7), 0.0);
   // 상단
-  s += chip(M, 112, 'PROGRAMMING CLUB', 30) + T(M + 400, 113, 40, C.text, '해원고등학교 프로그래밍부', { w: 800 });
+  s += chip(M, 112, 'PROGRAMMING CLUB', 30) + flat(M + 400, 113, 40, C.text, '해원고등학교 프로그래밍부');
   s += placeLine(W - M, 113, 34, 'end');
   s += line(M, 150, W - M, 150, C.line, 2.5);
   // 왼쪽: CRT 모니터 + 플로피 + 커서
@@ -289,7 +291,7 @@ function tall() {
   const W = 600, H = 1800, M = 40, cx = W / 2;
   let s = floor(W, 1470, H, cx, C.cyan);
   s += `<ellipse cx="${cx}" cy="520" rx="420" ry="360" fill="url(#glow)"/>`;
-  s += chip(cx, 100, 'PROGRAMMING CLUB', 17, 'middle') + T(cx, 152, 28, C.text, '해원고등학교 프로그래밍부', { w: 800, anchor: 'middle' });
+  s += chip(cx, 100, 'PROGRAMMING CLUB', 17, 'middle') + flat(cx, 152, 28, C.text, '해원고등학교 프로그래밍부', { anchor: 'middle' });
   s += line(M, 186, W - M, 186, C.line, 1.5) + placeLine(cx, 224, 15, 'middle');
   s += T(cx, 278, 15, C.mute, span('C:\\HAEWON\\PROGRAMMING_CLUB', { fill: C.mute }) + span('>', { fill: C.lime }) + span(' run arcade.exe', { fill: C.text }), { f: 'JB', w: 500, anchor: 'middle', raw: true });
   s += glitchTitle(cx, 505, 200, '해원', STRIPS, false);
@@ -346,7 +348,7 @@ const STEPS_D = [
   ['상품 교환', ['환전소에서 코인으로', '상품 교환 · 입장권 반납'], ['상품 받음', '→ 개이득']],
 ];
 const ZC = [C.cyan, C.pink, C.gold, C.lime];
-const head = (cx, y) => chip(cx, y, 'PROGRAMMING CLUB', 13, 'middle') + T(cx, y + 36, 21, C.text, '해원고등학교 프로그래밍부', { w: 800, anchor: 'middle' });
+const head = (cx, y) => chip(cx, y, 'PROGRAMMING CLUB', 13, 'middle') + flat(cx, y + 36, 21, C.text, '해원고등학교 프로그래밍부', { anchor: 'middle' });
 function miniBar(y, msg) { return T(PW / 2, y + 22, 9, C.faint, msg, { f: 'JB', w: 500, anchor: 'middle' }); }
 const secLabel = (x, y, en, ko, anchor = 'start') => T(x, y, 11, C.lime, span(en + '  ', { f: 'JB', w: 800 }) + span(ko, { fill: C.text, w: 800, f: 'PL' }), { raw: true, anchor, f: 'JB', w: 800 });
 function zoneTabs(y, h, gap, fs) {
@@ -387,7 +389,7 @@ function posterSerious(a3) {
     s += miniBar(812, '© 1999–2026 HAEWON PROGRAMMING CLUB');
   } else {
     s += `<ellipse cx="420" cy="200" rx="330" ry="220" fill="url(#glow)"/>`;
-    s += chip(PM, 54, 'PROGRAMMING CLUB', 12) + T(PM + 172, 55, 17, C.text, '해원고등학교 프로그래밍부', { w: 800 });
+    s += chip(PM, 54, 'PROGRAMMING CLUB', 12) + flat(PM + 180, 55, 17, C.text, '해원고등학교 프로그래밍부');
     s += line(PM, 74, W - PM, 74, C.line, 1.2);
     s += T(PM, 108, 10.5, C.mute, span('C:\\HAEWON\\PROGRAMMING_CLUB', { fill: C.mute }) + span('>', { fill: C.lime }) + span(' run arcade.exe', { fill: C.text }), { f: 'JB', w: 500, raw: true });
     s += glitchTitle(PM + 128, 238, 132, '해원', STRIPS, false) + glitchTitle(PM + 138, 318, 70, '아케이드', [[0, 0.45, 0], [0.45, 0.52, -0.04], [0.52, 1.1, 0]]);
@@ -474,7 +476,7 @@ function wide2() {
   const W = 2300, H = 800, cx = W / 2;
   let s = floor(W, 600, H, cx, C.cyan);
   s += `<ellipse cx="${cx}" cy="400" rx="1000" ry="320" fill="url(#glow)"/>`;
-  s += chip(cx, 112, 'PROGRAMMING CLUB', 22, 'middle') + T(cx, 166, 30, C.text, '해원고등학교 프로그래밍부', { w: 800, anchor: 'middle' });
+  s += chip(cx, 112, 'PROGRAMMING CLUB', 22, 'middle') + flat(cx, 166, 30, C.text, '해원고등학교 프로그래밍부', { anchor: 'middle' });
   s += glitchTitle(cx, 455, 245, '해원 아케이드', STRIPS);
   s += T(cx, 532, 42, 'url(#holo)', 'H A E W O N   A R C A D E', { f: 'JB', w: 800, anchor: 'middle' });
   s += sp('heart', 7, cx - 190, 600) + sp('coin', 6, cx - 85, 594) + sp('inv', 6, cx + 20, 601, 1, { a: C.cyan }) + sp('ghost', 5, cx + 125, 596);
