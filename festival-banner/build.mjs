@@ -33,7 +33,7 @@ const line = (x1, y1, x2, y2, c, w, o = '') => `<path d="M${x1} ${y1}L${x2} ${y2
 
 // ---- 글리치 타이틀: 핑크/라임 색수차 + 가로 슬라이스 어긋남 + 라임 커서 ----
 let cid = 0;
-function glitchTitle(cx, y, size, txt, strips, cursor = true) {
+function glitchTitle(cx, y, size, txt, strips, cursor = false) {
   const cur = f => cursor ? `<tspan fill="${f}" font-family="JB" font-weight="800" font-size="${size * 0.62}" dx="${size * 0.06}">_</tspan>` : '';
   const content = (fill) => T(cx, y, size, fill, esc(txt) + cur(fill === C.text ? C.lime : fill), { w: 900, anchor: 'middle', raw: true, ls: -size * 0.02 });
   const k = size * 0.022; let s = '';
