@@ -1,10 +1,10 @@
 // 해원 아케이드 현수막/배너 생성기 v4 — node build.mjs → out/*.svg, *.pdf(실사이즈), *_미리보기.png
 const GAMES = ['RG BATTLE', 'DEFUSE IT!', 'SKY ACE: COMBAT', '1:1 SOCCER', '고요의 메아리', 'KEEPER CHALLENGE', 'REACTION KIT', 'TNT QUIZ'];
-const PLACE = '컴퓨터실 · 미디어실 · 2층 본교무실 앞 홈베이스';
+const PLACE = '4층 2-1반 · 2-2반';
 const WHAT = '직접 만든 게임 · 아두이노 피지컬 · 액티비티 체험';
 const COIN = ['입장권 받기', '체험하기', '코인 적립', '상품 교환'];
 const ZONES = [
-  { k: 'ZONE 01', f: 'C:\\ZONE_01\\activity.exe', c: '#4fe3ff', t: '액티비티', d: '컴퓨터실에서 즐기는 역동적인 체험' },
+  { k: 'ZONE 01', f: 'C:\\ZONE_01\\activity.exe', c: '#4fe3ff', t: '액티비티', d: '교실에서 즐기는 역동적인 체험' },
   { k: 'ZONE 02', f: 'C:\\ZONE_02\\pc_space.exe', c: '#ff4fb3', t: 'PC SPACE', d: '직접 만든 게임 · 프로그램 체험' },
   { k: 'ZONE 03', f: 'C:\\ZONE_03\\physical.exe', c: '#ffd84a', t: '피지컬', d: '아두이노 작품을 손으로 플레이' },
   { k: 'COIN', f: 'C:\\COIN\\prize_exchange.exe', c: '#c6ff3a', t: '코인 → 상품 교환', d: '체험하고 모은 코인을 상품으로' },
@@ -337,7 +337,7 @@ const GAMES_D = [
   ['REACTION KIT', '반응속도 한계 도전', '내 반응속도 인증 가능'], ['TNT QUIZ', '터지기 전에 정답!', '틀리면 펑'],
 ];
 const ZONES_D = [
-  { e: 'ZONE 01', f: 'activity.exe', c: C.cyan, t: '액티비티', d: ['컴퓨터실에서 즐기는', '역동적인 체험'], fun: ['컴퓨터실에서', '땀 흘리는 거 실화?'] },
+  { e: 'ZONE 01', f: 'activity.exe', c: C.cyan, t: '액티비티', d: ['교실에서 즐기는', '역동적인 체험'], fun: ['교실에서', '땀 흘리는 거 실화?'] },
   { e: 'ZONE 02', f: 'pc_space.exe', c: C.pink, t: 'PC SPACE', d: ['직접 만든 게임과', '프로그램 체험'], fun: ['학교 컴퓨터로', '합법적으로 게임함'] },
   { e: 'ZONE 03', f: 'physical.exe', c: C.gold, t: 'PHYSICAL', d: ['아두이노 작품을', '손으로 플레이'], fun: ['버튼 연타 가능', '(부수면 안 됨)'] },
 ];
@@ -507,18 +507,17 @@ function wayBanner(kind) {
   s += T(cx, 506, 24, 'url(#holo)', 'H A E W O N  A R C A D E', { f: 'JB', w: 800, anchor: 'middle' });
   s += sp('inv', 5, 44, 230, 1, { a: C.lime }) + sp('ghost', 4, 500, 214) + star4(552, 420, 13, C.text, .9) + star4(48, 450, 10, C.text, .9);
   const arr = (x, y, sz, rot, col) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${sz / 100})"><path d="M8 37H50V14L93 50L50 86V63H8Z" transform="translate(-45 -45)" fill="#1a0f4a"/><path d="M8 37H50V14L93 50L50 86V63H8Z" transform="translate(-50 -50)" fill="${col}" stroke="#1a0f4a" stroke-width="3" stroke-linejoin="round"/><path d="M14 43H56V30" transform="translate(-50 -50)" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/></g>`;
-  const TURN = 'M82 96V30Q82 18 70 18H36V2L8 28L36 54V38H62V96Z';
-  const turnArrow = (x, y, sz, col) => `<g transform="translate(${x} ${y}) scale(${sz / 100})"><path d="${TURN}" transform="translate(-41 -45)" fill="#1a0f4a"/><path d="${TURN}" transform="translate(-45 -49)" fill="${col}" stroke="#1a0f4a" stroke-width="2.6" stroke-linejoin="round"/><path d="M67 90V32Q67 25 60 25H40" transform="translate(-45 -49)" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.6" stroke-linecap="round"/></g>`;
+  const TURN = 'M88 98V32Q88 14 70 14H40V-8L4 31L40 70V48H54V98Z';
+  const turnArrow = (x, y, sz, col) => `<g transform="translate(${x} ${y}) scale(${sz / 100})"><path d="${TURN}" transform="translate(-42 -41)" fill="#1a0f4a"/><path d="${TURN}" transform="translate(-46 -45)" fill="${col}" stroke="#1a0f4a" stroke-width="2.6" stroke-linejoin="round"/><path d="M71 92V36Q71 27 62 27H44" transform="translate(-46 -45)" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.6" stroke-linecap="round"/></g>`;
   let top;
   if (kind === 'corner') {
     s += T(cx, 610, 26, C.lime, 'THIS WAY', { f: 'JB', w: 800, anchor: 'middle', ls: 10 });
     s += turnArrow(cx, 860, 400, C.lime);
     top = 1110;
   } else {
-    s += T(cx, 600, 30, C.text, '4층으로 올라오세요!', { w: 900, anchor: 'middle' });
-    s += arr(cx, 690, 95, 270, C.lime);
+    s += T(cx, 610, 32, C.text, '4층으로 올라오세요!', { w: 900, anchor: 'middle' });
+    s += `<g transform="translate(${cx} 880) rotate(270) scale(4.6)"><path d="M8 37H50V14L93 50L50 86V63H8Z" transform="translate(-50 -50)" fill="#ffffff" fill-opacity=".12" stroke="${C.lime}" stroke-opacity=".75" stroke-width="1.2" stroke-linejoin="round"/></g>`;
     s += glitchTitle(cx, 1010, 280, '4F', STRIPS);
-    s += T(cx, 1075, 26, C.lime, 'UPSTAIRS · 4TH FLOOR', { f: 'JB', w: 800, anchor: 'middle', ls: 3 });
     top = 1110;
   }
   s += T(cx, top + 92, 92, C.text, '2-1 · 2-2', { w: 900, anchor: 'middle' });
