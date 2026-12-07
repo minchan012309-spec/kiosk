@@ -499,7 +499,7 @@ function wide2(W = 2500, H = 900) {
 // ================= 길안내 배너 600 x 1800 (코너 / 3층) =================
 function wayBanner(kind) {
   const W = 600, H = 1800, cx = W / 2;
-  let s = floor(W, 1420, H, cx, C.cyan);
+  let s = floor(W, 1560, H, cx, C.cyan);
   s += `<ellipse cx="${cx}" cy="900" rx="460" ry="560" fill="url(#glow)"/>`;
   // 위: 동아리 + 부스명
   s += chip(cx, 96, 'PROGRAMMING CLUB', 17, 'middle') + flat(cx, 156, 28, C.text, '해원고등학교 프로그래밍부', { anchor: 'middle' });
@@ -507,21 +507,34 @@ function wayBanner(kind) {
   s += T(cx, 506, 24, 'url(#holo)', 'H A E W O N  A R C A D E', { f: 'JB', w: 800, anchor: 'middle' });
   s += sp('inv', 5, 44, 230, 1, { a: C.lime }) + sp('ghost', 4, 500, 214) + star4(552, 420, 13, C.text, .9) + star4(48, 450, 10, C.text, .9);
   const arr = (x, y, sz, rot, col) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${sz / 100})"><path d="M8 37H50V14L93 50L50 86V63H8Z" transform="translate(-45 -45)" fill="#1a0f4a"/><path d="M8 37H50V14L93 50L50 86V63H8Z" transform="translate(-50 -50)" fill="${col}" stroke="#1a0f4a" stroke-width="3" stroke-linejoin="round"/><path d="M14 43H56V30" transform="translate(-50 -50)" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/></g>`;
+  const TURN = 'M82 96V30Q82 18 70 18H36V2L8 28L36 54V38H62V96Z';
+  const turnArrow = (x, y, sz, col) => `<g transform="translate(${x} ${y}) scale(${sz / 100})"><path d="${TURN}" transform="translate(-41 -45)" fill="#1a0f4a"/><path d="${TURN}" transform="translate(-45 -49)" fill="${col}" stroke="#1a0f4a" stroke-width="2.6" stroke-linejoin="round"/><path d="M67 90V32Q67 25 60 25H40" transform="translate(-45 -49)" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.6" stroke-linecap="round"/></g>`;
+  let top;
   if (kind === 'corner') {
-    s += T(cx, 640, 26, C.lime, 'THIS WAY', { f: 'JB', w: 800, anchor: 'middle', ls: 10 });
-    s += arr(cx, 890, 430, 180, C.lime);
-    s += T(cx, 1250, 100, C.text, '2-1 · 2-2', { w: 900, anchor: 'middle' });
-    s += T(cx, 1330, 46, C.mute, '반으로 오세요', { w: 800, anchor: 'middle' });
+    s += T(cx, 610, 26, C.lime, 'THIS WAY', { f: 'JB', w: 800, anchor: 'middle', ls: 10 });
+    s += turnArrow(cx, 860, 400, C.lime);
+    top = 1110;
   } else {
-    s += T(cx, 610, 30, C.text, '4층으로 올라오세요!', { w: 900, anchor: 'middle' });
-    s += arr(cx, 705, 100, 270, C.lime);
-    s += glitchTitle(cx, 1065, 300, '4F', STRIPS);
-    s += T(cx, 1140, 28, C.lime, 'UPSTAIRS · 4TH FLOOR', { f: 'JB', w: 800, anchor: 'middle', ls: 3 });
-    s += T(cx, 1260, 100, C.text, '2-1 · 2-2', { w: 900, anchor: 'middle' });
-    s += T(cx, 1330, 42, C.mute, '반에서 만나요', { w: 800, anchor: 'middle' });
+    s += T(cx, 600, 30, C.text, '4층으로 올라오세요!', { w: 900, anchor: 'middle' });
+    s += arr(cx, 690, 95, 270, C.lime);
+    s += glitchTitle(cx, 1010, 280, '4F', STRIPS);
+    s += T(cx, 1075, 26, C.lime, 'UPSTAIRS · 4TH FLOOR', { f: 'JB', w: 800, anchor: 'middle', ls: 3 });
+    top = 1110;
   }
-  s += sp('heart', 5, cx - 150, 1420) + sp('coin', 4.5, cx - 70, 1416) + sp('inv', 4.5, cx + 10, 1421, 1, { a: C.cyan }) + sp('ghost', 3.8, cx + 90, 1418);
-  s += T(cx, 1560, 22, C.text, '게임하고 · 코인 모아서 · 상품 GET!', { w: 800, anchor: 'middle' });
+  s += T(cx, top + 92, 92, C.text, '2-1 · 2-2', { w: 900, anchor: 'middle' });
+  s += T(cx, top + 150, 36, C.mute, kind === 'corner' ? '반으로 오세요' : '반에서 만나요', { w: 800, anchor: 'middle' });
+  // 부스에서 하는 것
+  const items = [
+    { c: C.cyan, t: '직접 만든 게임 체험', e: 'UNITY · VIBE' },
+    { c: C.pink, t: '아두이노 피지컬 작품', e: 'ARDUINO' },
+    { c: C.gold, t: '몸으로 즐기는 액티비티', e: 'ACTIVITY' },
+    { c: C.lime, t: '코인 모아서 상품 교환', e: 'COIN', on: true },
+  ];
+  const ly = top + 196, lh = 50, lg = 11, lx = 48, lw = W - 96;
+  items.forEach((it, i) => { const y = ly + i * (lh + lg);
+    s += glass(lx, y, lw, lh, 8, it.c, it.on, 2.4) + R(lx + 18, y + lh / 2 - 7, 14, 14, it.on ? '#1a0f4a' : it.c) +
+      T(lx + 46, y + lh / 2 + 9, 25, it.on ? '#1a0f4a' : C.text, it.t, { w: 800 }) + T(lx + lw - 16, y + lh / 2 + 6, 15, it.on ? '#1a0f4a' : it.c, it.e, { f: 'JB', w: 800, anchor: 'end' }); });
+  s += sp('heart', 4.4, cx - 135, 1660) + sp('coin', 4, cx - 63, 1656) + sp('inv', 4, cx + 8, 1661, 1, { a: C.cyan }) + sp('ghost', 3.4, cx + 80, 1658);
   s += scan(W, H);
   return svgWrap(W, H, s);
 }
