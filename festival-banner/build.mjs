@@ -472,14 +472,14 @@ function posterFun(a3) {
 }
 
 // ================= 현수막 2300 x 800 (부스명 + 출구/입구) =================
-function wide2(W = 2500, H = 900) {
+function wide2(W = 2500, H = 900, doors = true) {
   const k = H / 800, cx = W / 2, R = x => W - x * k; // 높이 기준 배율, R: 오른쪽 기준 위치
-  const L = x => x * k, Y = y => y * k;
-  let s = floor(W, Y(600), H, cx, C.cyan);
+  const dy = doors ? 0 : 60, L = x => x * k, Y = y => (y + (y < 640 ? dy : 0)) * k;
+  let s = floor(W, (doors ? 600 : 680) * k, H, cx, C.cyan);
   s += `<ellipse cx="${cx}" cy="${Y(400)}" rx="${1000 * k}" ry="${320 * k}" fill="url(#glow)"/>`;
   s += chip(cx, Y(100), 'PROGRAMMING CLUB', 22 * k, 'middle') + flat(cx, Y(172), 46 * k, C.text, '해원고등학교 프로그래밍부', { anchor: 'middle' });
-  s += glitchTitle(cx, Y(465), 265 * k, '해원 아케이드', STRIPS);
-  s += T(cx, Y(540), 42 * k, 'url(#holo)', 'H A E W O N   A R C A D E', { f: 'JB', w: 800, anchor: 'middle' });
+  s += glitchTitle(cx, Y(doors ? 465 : 470), (doors ? 265 : 300) * k, '해원 아케이드', STRIPS);
+  s += T(cx, Y(doors ? 540 : 552), 42 * k, 'url(#holo)', 'H A E W O N   A R C A D E', { f: 'JB', w: 800, anchor: 'middle' });
   s += sp('heart', 7 * k, cx - 190 * k, Y(600)) + sp('coin', 6 * k, cx - 85 * k, Y(594)) + sp('inv', 6 * k, cx + 20 * k, Y(601), 1, { a: C.cyan }) + sp('ghost', 5 * k, cx + 125 * k, Y(596));
   // 양옆 그래픽
   s += sp('inv', 9 * k, L(120), Y(120), 1, { a: C.lime }) + sp('ghost', 8 * k, R(240), Y(110)) + sp('coin', 7 * k, L(245), Y(380)) + sp('heart', 8 * k, R(320), Y(390));
@@ -487,11 +487,13 @@ function wide2(W = 2500, H = 900) {
   s += star4(L(330), Y(110), 22 * k, C.text, .95) + star4(L(370), Y(150), 9 * k, C.cyan) + star4(R(320), Y(200), 20 * k, C.text, .95) + star4(R(350), Y(160), 9 * k, C.pink) + star4(L(300), Y(470), 14 * k, C.text, .8) + star4(R(300), Y(470), 14 * k, C.text, .8);
   // 아래: 출구(왼쪽) / 입구(오른쪽) — 바로 아래 문을 가리키는 ↓ 화살표
   const down = (x, y, sz, col) => `<g transform="translate(${x} ${y}) rotate(90) scale(${sz / 100})"><path d="M8 37H50V14L93 50L50 86V63H8Z" transform="translate(-46 -46)" fill="#1a0f4a"/><path d="M8 37H50V14L93 50L50 86V63H8Z" transform="translate(-50 -50)" fill="${col}" stroke="#1a0f4a" stroke-width="3.5" stroke-linejoin="round"/></g>`;
+  if (doors) {
   const ay = Y(672);
   s += down(L(470), ay, 170 * k, C.pink);
   s += T(L(580), ay + 2 * k, 84 * k, C.text, '출구', { w: 900 }) + T(L(584), ay + 62 * k, 46 * k, C.pink, 'EXIT', { f: 'JB', w: 800, ls: 10 * k });
   s += down(R(470), ay, 170 * k, C.lime);
   s += T(R(580), ay + 2 * k, 84 * k, C.text, '입구', { w: 900, anchor: 'end' }) + T(R(584), ay + 62 * k, 46 * k, C.lime, 'ENTRANCE', { f: 'JB', w: 800, anchor: 'end', ls: 4 * k });
+  }
   s += scan(W, H);
   return svgWrap(W, H, s);
 }
@@ -539,7 +541,7 @@ function wayBanner(kind) {
 }
 
 const jobs = {
-  'haewon-arcade_현수막_2500x900mm': [wide2(2500, 900), 2500, 900], 'haewon-arcade_배너_600x1800mm': [tall(), 600, 1800],
+  'haewon-arcade_현수막_3000x900mm': [wide2(3000, 900, false), 3000, 900], 'haewon-arcade_배너_600x1800mm': [tall(), 600, 1800],
   '길안내배너_코너_600x1800mm': [wayBanner('corner'), 600, 1800], '길안내배너_3층_600x1800mm': [wayBanner('floor'), 600, 1800],
   'poster_A4_진지': [posterSerious(false), 210, 297], 'poster_A3_진지': [posterSerious(true), 297, 420],
   'poster_A4_병맛': [posterFun(false), 210, 297], 'poster_A3_병맛': [posterFun(true), 297, 420],
