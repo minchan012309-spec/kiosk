@@ -91,7 +91,7 @@ begin
  elsif a like '/admin/seats/%' then
   v=public.club_find(s,'seats',target);if v is null then raise exception '좌석이 없습니다.'; end if;v=v||jsonb_build_object('enabled',(p_payload->>'enabled')::boolean);s=public.club_put(s,'seats',v);result=v;
  elsif a='/admin/kiosks/enrollment' then
-  code=upper(encode(extensions.gen_random_bytes(6),'hex'));new_id=gen_random_uuid()::text;s=public.club_put(s,'enrollments',jsonb_build_object('id',new_id,'type','kiosk','codeHash',encode(extensions.digest(code,'sha256'),'hex'),'expiresAt',n+600000));result=jsonb_build_object('code',code,'expiresAt',n+600000);
+  code=lpad(((('x'||encode(extensions.gen_random_bytes(4),'hex'))::bit(32)::bigint)%1000000)::text,6,'0');new_id=gen_random_uuid()::text;s=public.club_put(s,'enrollments',jsonb_build_object('id',new_id,'type','kiosk','codeHash',encode(extensions.digest(code,'sha256'),'hex'),'expiresAt',n+600000));result=jsonb_build_object('code',code,'expiresAt',n+600000);
  elsif a='/kiosk/enroll' then
   select value into v from jsonb_array_elements(s->'enrollments') where value->>'type'='kiosk' and value->>'codeHash'=encode(extensions.digest(upper(trim(p_payload->>'code')),'sha256'),'hex') and (value->>'expiresAt')::bigint>n limit 1;
   if v is null then raise exception '키오스크 연결 코드가 만료됐거나 사용됐습니다.';end if;
@@ -99,7 +99,7 @@ begin
  elsif a='/admin/devices/enrollment' then
   target=p_payload->>'seatId';if public.club_find(s,'seats',target) is null then raise exception '좌석이 없습니다.'; end if;
   if exists(select 1 from jsonb_array_elements(s->'sessions')v where v->>'seatId'=target and v->>'status'<>'ended') then raise exception '사용 중인 좌석은 재등록할 수 없습니다.'; end if;
-  code=upper(encode(extensions.gen_random_bytes(6),'hex'));result=jsonb_build_object('code',code,'expiresAt',n+600000);s=public.club_put(s,'enrollments',jsonb_build_object('id',target,'seatId',target,'codeHash',encode(extensions.digest(code,'sha256'),'hex'),'expiresAt',n+600000));
+  code=lpad(((('x'||encode(extensions.gen_random_bytes(4),'hex'))::bit(32)::bigint)%1000000)::text,6,'0');result=jsonb_build_object('code',code,'expiresAt',n+600000);s=public.club_put(s,'enrollments',jsonb_build_object('id',target,'seatId',target,'codeHash',encode(extensions.digest(code,'sha256'),'hex'),'expiresAt',n+600000));
  elsif a='/device/enroll' then
   select value into v from jsonb_array_elements(s->'enrollments') where coalesce(value->>'type','device')='device' and value->>'codeHash'=encode(extensions.digest(upper(trim(p_payload->>'code')),'sha256'),'hex') and (value->>'expiresAt')::bigint>n limit 1;
   if v is null then raise exception '등록 코드가 만료됐거나 사용됐습니다.'; end if;
