@@ -543,48 +543,47 @@ function wayBanner(kind) {
 // ================= A4 찌라시 (쨍한 전단지 + 뜯어가는 쿠폰) =================
 function posterFlyer() {
   const W = PW, H = PH, cx = W / 2;
-  const CR = '#f3e5c3', BR = '#3a2114', RD = '#d8402e', OR = '#ee7a2f', MU = '#f0b43c', TL = '#2a8f86';
-  const y = (x, yy, sz, fill, txt, o = {}) => T(x, yy, sz, fill, txt, { f: 'BHS', w: 400, anchor: 'middle', ...o });
-  let s = R(0, 0, W, H, CR);
-  // 종이 얼룩 점
-  let seed = 3; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647; let sp_ = '';
-  for (let i = 0; i < 900; i++) sp_ += `<circle cx="${(rnd() * W).toFixed(1)}" cy="${(rnd() * H).toFixed(1)}" r="${(0.3 + rnd() * 0.9).toFixed(2)}"/>`;
-  // 70년대 무지개 아치
-  const ax = cx, ay = 640; let arcs = '';
-  [[330, BR], [318, RD], [282, OR], [246, MU], [210, TL], [174, CR]].forEach(([r, c]) => { arcs += `<path d="M${ax - r} ${ay}A${r} ${r} 0 0 1 ${ax + r} ${ay}Z" fill="${c}"/>`; });
-  s += arcs;
-  // 햇살
-  let rays = ''; for (let i = 0; i < 24; i++) { const a = Math.PI + i / 24 * Math.PI, b = a + Math.PI / 48; rays += `<path d="M${ax} ${ay}L${ax + Math.cos(a) * 170} ${ay + Math.sin(a) * 170}L${ax + Math.cos(b) * 170} ${ay + Math.sin(b) * 170}Z"/>`; }
-  s += `<g fill="${MU}" opacity=".55">${rays}</g>`;
-  s += R(0, ay, W, H - ay, CR);
-  // 가로 줄무늬 띠
-  [[ay, BR, 6], [ay + 10, RD, 10], [ay + 24, OR, 10], [ay + 38, MU, 10], [ay + 52, TL, 10]].forEach(([yy, c, h]) => { s += R(0, yy, W, h, c); });
-  s += `<g fill="${BR}" opacity=".22">${sp_}</g>`;
-  // 위
-  s += R(40, 58, W - 80, 3, BR) + R(40, 98, W - 80, 3, BR);
-  s += y(cx, 89, 22, BR, '★ 해원고등학교 프로그래밍부 ★');
-  // 신장개업 도장
-  s += `<g transform="rotate(-14 540 150)"><circle cx="540" cy="150" r="40" fill="${CR}" stroke="${RD}" stroke-width="4"/><circle cx="540" cy="150" r="33" fill="none" stroke="${RD}" stroke-width="1.6"/>` + y(540, 146, 17, RD, '신장') + y(540, 166, 17, RD, '개업') + '</g>';
-  // 메인 타이틀: 크림 글자 + 갈색 외곽 + 빨강/갈색 입체 그림자
-  const title = (yy, sz, txt) => {
-    let g = '';
-    for (let d = 12; d >= 1; d--) g += y(cx + d * sz / 160, yy + d * sz / 160, sz, d > 6 ? BR : RD, txt, { stroke: d > 6 ? BR : RD, sw: sz * 0.06 });
-    g += y(cx, yy, sz, CR, txt, { stroke: BR, sw: sz * 0.06 });
-    return g;
-  };
-  s += title(330, 195, '해원');
-  s += title(500, 132, '아케이드');
-  s += y(cx, 560, 30, BR, '동전 넣고 한 판 하실래예?');
-  // 장소
-  s += y(cx, 742, 34, BR, '4층  2-1 · 2-2반');
+  const YL = '#ffe14d', RD = '#e8262b', BL = '#1d43c9', GN = '#15a04a', BK = '#111', WH = '#fff';
+  // 가로로 눌린 찌라시 글씨
+  const ct = (x, y, sz, fill, txt, o = {}) => `<g transform="translate(${x} ${y}) scale(${o.sx || 0.86} 1)">${T(0, 0, sz, fill, txt, { f: o.f || 'BHS', w: o.w || 400, anchor: o.anchor || 'middle', stroke: o.stroke, sw: o.sw })}</g>`;
+  const burst = (x, y, r, fill, txt, fs, tc = WH) => { let p = ''; for (let i = 0; i < 28; i++) { const a = i / 28 * Math.PI * 2, rr = i % 2 ? r * 0.74 : r; p += `${x + Math.cos(a) * rr},${y + Math.sin(a) * rr} `; } return `<polygon points="${p}" fill="${fill}" stroke="${BK}" stroke-width="1.6"/>` + ct(x, y + fs * 0.36, fs, tc, txt, { sx: 0.9 }); };
+  const card = (x, y, w, h, rot, bg, bd, inner) => `<g transform="translate(${x} ${y}) rotate(${rot} ${w / 2} ${h / 2})"><rect x="3" y="4" width="${w}" height="${h}" fill="#000" opacity=".22"/><rect width="${w}" height="${h}" fill="${bg}" stroke="${bd}" stroke-width="7"/><rect x="9" y="9" width="${w - 18}" height="${h - 18}" fill="none" stroke="${WH}" stroke-width="1.6"/>${inner(w, h)}</g>`;
+  let s = R(0, 0, W, H, '#f4f1e8');
+  s += `<defs><pattern id="pp" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r=".7" fill="#000" opacity=".07"/></pattern></defs><rect width="${W}" height="${H}" fill="url(#pp)"/>`;
+  // A. 메인
+  s += card(28, 28, 544, 236, -1.5, YL, RD, (w, h) =>
+    burst(46, 44, 34, RD, '본격!', 15) +
+    ct(w / 2 + 20, 56, 28, BL, '★ 4층에 오락실 생겼습니다 ★') +
+    ct(w / 2 + 3, 158, 112, BK, '해원 아케이드', { sx: 0.84 }) + ct(w / 2, 155, 112, RD, '해원 아케이드', { sx: 0.84, stroke: BK, sw: 3 }) +
+    ct(w / 2, 194, 24, BK, '게임 · 아두이노 · 액티비티 · 상품교환') +
+    ct(w / 2, 222, 19, BL, '☎ 4층 2-1반 · 2-2반   ★해원고 프로그래밍부★'));
+  // B. 급구
+  s += card(24, 288, 280, 168, 3, RD, YL, (w, h) =>
+    burst(30, 30, 26, YL, '급구', 14, RD) +
+    ct(w / 2 + 12, 62, 30, YL, '게임 잘하시는 분') + ct(w / 2, 108, 40, WH, '찾습니다!!') +
+    ct(w / 2, 134, 15, WH, '실력 보고 코인 팍팍 드림', { f: 'PL', w: 800, sx: 0.95 }) + ct(w / 2, 155, 15, YL, '☎ 4층 2-1반'));
+  // C. 공부하기 싫으신 분
+  s += card(312, 282, 262, 172, -3, BL, WH, (w, h) =>
+    ct(w / 2, 46, 23, YL, '♥ 공부하기 싫으신 분 ♥') + ct(w / 2, 90, 30, WH, '직접 만든 게임') + ct(w / 2, 124, 30, WH, '있습니다') +
+    ct(w / 2, 156, 15, YL, '한 판만 하고 가세요 ☎ 4층 2-2반'));
+  // D. 피지컬
+  s += card(30, 474, 270, 160, -2, GN, YL, (w, h) =>
+    burst(36, 32, 26, RD, '주목!', 12) +
+    ct(w / 2 + 14, 54, 24, WH, '버튼 마구 누르실 분') + ct(w / 2, 100, 32, YL, '아두이노 게임', { stroke: BK, sw: 2 }) +
+    ct(w / 2, 128, 15, WH, '(살살 눌러주세요)', { f: 'PL', w: 800, sx: 0.95 }) + ct(w / 2, 148, 14, WH, '☎ 4층 2-1·2-2반'));
+  // E. 상품
+  s += card(306, 480, 268, 152, 2.5, BK, YL, (w, h) =>
+    ct(w / 2, 50, 28, YL, '코인 모으시면') + ct(w / 2, 96, 38, RD, '상품 드립니다!!', { stroke: WH, sw: 1.2 }) +
+    ct(w / 2, 126, 15, WH, '★ 랭킹 1등 도전하실 분 환영 ★'));
   // 뜯어가는 쿠폰
-  const ty = 774, n = 8, sw = W / n;
-  s += `<path d="M0 ${ty}H${W}" stroke="${BR}" stroke-width="2" stroke-dasharray="7 5"/>`;
-  s += R(cx - 112, ty - 12, 224, 24, RD, `rx="3"`) + y(cx, ty + 7, 15, CR, '✂ 뜯어 오면 코인 더 드림');
+  const ty = 676, n = 8, tw = W / n;
+  s += R(0, ty, W, H - ty, WH);
+  s += `<path d="M0 ${ty}H${W}" stroke="${BK}" stroke-width="2" stroke-dasharray="8 5"/>`;
+  s += `<g transform="rotate(-1.5 ${cx} ${ty - 12})">` + R(cx - 165, ty - 30, 330, 34, RD, `stroke="${BK}" stroke-width="2.5"`) + ct(cx, ty - 6, 21, YL, '✂ 뜯어 오시면 코인 더 드립니다 ✂') + '</g>';
   for (let i = 0; i < n; i++) {
-    const x = i * sw, mx = x + sw / 2, my = ty + 14 + (H - ty - 14) / 2;
-    if (i) s += `<path d="M${x} ${ty + 14}V${H}" stroke="${BR}" stroke-width="1.5" stroke-dasharray="4 4"/>`;
-    s += `<g transform="rotate(-90 ${mx} ${my})">` + y(mx, my - 4, 14, RD, '코인 더 드림') + y(mx, my + 14, 10, BR, '해원 아케이드') + '</g>';
+    const x = i * tw, mx = x + tw / 2, my = ty + 12 + (H - ty - 12) / 2;
+    if (i) s += `<path d="M${x} ${ty + 10}V${H}" stroke="${BK}" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+    s += `<g transform="rotate(-90 ${mx} ${my})">` + ct(mx, my - 10, 17, RD, '코인 더 드림', { sx: 0.9 }) + ct(mx, my + 9, 12, BK, '해원 아케이드') + ct(mx, my + 26, 11, BL, '☎ 4층 2-1·2-2반') + '</g>';
   }
   return svgWrap(W, H, s, 210, 297);
 }
