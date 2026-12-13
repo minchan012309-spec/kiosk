@@ -111,11 +111,13 @@ export function Launcher({ overlay = false }: { overlay?: boolean }) {
                   PC 등록 코드
                   <input
                     value={code}
-                    onChange={(e) => setCode(e.target.value.toUpperCase())}
+                    onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
                     autoComplete="off"
-                    maxLength={20}
+                    inputMode="numeric"
+                    pattern="[0-9]{6}"
+                    maxLength={6}
                     required
-                    placeholder="12자리 등록 코드"
+                    placeholder="숫자 6자리"
                   />
                 </label>
                 <button

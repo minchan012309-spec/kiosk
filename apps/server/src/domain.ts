@@ -295,7 +295,7 @@ export class Domain {
         !s.sessions.some((r) => r.seatId === seatId && r.status !== "ended"),
         "이용 중인 좌석은 재등록할 수 없습니다.",
       );
-      const code = randomBytes(6).toString("hex").toUpperCase();
+      const code = String(randomInt(1_000_000)).padStart(6, "0");
       s.enrollments = s.enrollments.filter((x) => x.seatId !== seatId);
       s.enrollments.push({
         codeHash: hash(code),

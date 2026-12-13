@@ -98,8 +98,11 @@ export function Kiosk() {
               키오스크 연결 코드
               <input
                 value={pairCode}
-                onChange={(e) => setPairCode(e.target.value)}
-                maxLength={12}
+                onChange={(e) => setPairCode(e.target.value.replace(/\D/g, ""))}
+                inputMode="numeric"
+                pattern="[0-9]{6}"
+                placeholder="숫자 6자리"
+                maxLength={6}
                 required
                 autoComplete="off"
               />
