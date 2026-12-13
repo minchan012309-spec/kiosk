@@ -150,7 +150,7 @@ const defs = `<defs><radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offse
 function svgWrap(W, H, body, pw = W, ph = H) {
   const ff = (n, f, w) => `@font-face{font-family:'${n}';font-weight:${w};src:url(data:font/woff2;base64,${font(f)}) format('woff2')}`;
   const css = [ff('PL', 'Paperlogy-4Regular.woff2', 400), ff('PL', 'Paperlogy-5Medium.woff2', 500), ff('PL', 'Paperlogy-6SemiBold.woff2', 600), ff('PL', 'Paperlogy-7Bold.woff2', 700), ff('PL', 'Paperlogy-8ExtraBold.woff2', 800), ff('PL', 'Paperlogy-9Black.woff2', 900),
-    ff('SLOW', 'neurimboGothicRegular.woff2', 400), `@font-face{font-family:'YJ';src:url(data:font/woff;base64,${font('yangjin.woff')}) format('woff')}`, ff('JB', 'jetbrains-mono-latin-500-normal.woff2', 500), ff('JB', 'jetbrains-mono-latin-800-normal.woff2', 800), 'text{white-space:pre}'].join('\n');
+    ff('SLOW', 'neurimboGothicRegular.woff2', 400), ff('BHS', 'black-han-sans-korean-400-normal.woff2', 400), `@font-face{font-family:'YJ';src:url(data:font/woff;base64,${font('yangjin.woff')}) format('woff')}`, ff('JB', 'jetbrains-mono-latin-500-normal.woff2', 500), ff('JB', 'jetbrains-mono-latin-800-normal.woff2', 800), 'text{white-space:pre}'].join('\n');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${pw}mm" height="${ph}mm" viewBox="0 0 ${W} ${H}"><style>${css}</style>${defs}<rect width="${W}" height="${H}" fill="url(#bgG)"/><ellipse cx="${W * 0.18}" cy="${H * 0.95}" rx="${Math.max(W, H) * 0.45}" ry="${Math.max(W, H) * 0.3}" fill="url(#gP)"/><ellipse cx="${W * 0.85}" cy="${H * 0.08}" rx="${Math.max(W, H) * 0.42}" ry="${Math.max(W, H) * 0.28}" fill="url(#gC)"/><rect width="${W}" height="${H}" fill="url(#grid${W > H ? 'W' : 'T'})"/>${body}</svg>`;
 }
 
@@ -342,7 +342,7 @@ const ZONES_D = [
   { e: 'ZONE 03', f: 'physical.exe', c: C.gold, t: 'PHYSICAL', d: ['아두이노 작품을', '손으로 플레이'], fun: ['버튼 연타 가능', '(부수면 안 됨)'] },
 ];
 const STEPS_D = [
-  ['입장권 받기', ['입구 키오스크에서', 'QR 입장권 + 기본 코인'], ['입장권 받음', '(공짜 코인도 줌)']],
+  ['입장권 받기', ['입구 키오스크에서', 'QR 입장권 + 기본 코인'], ['입장권 받음', '(시작 코인도 받음)']],
   ['체험하기', ['액티비티 · PC SPACE', '· 피지컬 자유 이동'], ['겜함', '(공부 아님)']],
   ['코인 적립', ['미션 성공하면', '운영진이 QR 스캔'], ['코인 받음', '(잘하면 더 줌)']],
   ['상품 교환', ['환전소에서 코인으로', '상품 교환 · 입장권 반납'], ['상품 받음', '→ 개이득']],
@@ -445,7 +445,7 @@ function posterFun(a3) {
     s += dialog(PM, 262, W - 2 * PM, 150, 'system_error.exe', 0.5, (x, y) => {
       let b = warn(x + 20, y + 20, 6);
       b += T(x + 100, y + 44, 21, '#1a0f4a', '경고: 너무 재밌어서 시간 순삭될 수 있음', { w: 900 });
-      b += T(x + 100, y + 66, 11.5, '#5b4c9a', '프로그래밍부가 게임을 만들어버렸습니다. 책임은 지지 않습니다.', { w: 600 });
+      b += T(x + 100, y + 66, 11.5, '#5b4c9a', '프로그래밍부가 게임을 만들어버렸습니다. 지금 4층으로 오세요.', { w: 600 });
       b += btn(x + 100, y + 80, 120, 28, '놀러가기', C.lime, 12) + btn(x + 232, y + 80, 140, 28, '무조건 놀러가기', C.pink, 12) + btn(x + 384, y + 80, 92, 28, '취소', '#d9d4f0', 12);
       return b;
     });
@@ -544,7 +544,7 @@ function wayBanner(kind) {
 function posterFlyer() {
   const W = PW, H = PH, cx = W / 2;
   const CR = '#f3e5c3', BR = '#3a2114', RD = '#d8402e', OR = '#ee7a2f', MU = '#f0b43c', TL = '#2a8f86';
-  const y = (x, yy, sz, fill, txt, o = {}) => T(x, yy, sz, fill, txt, { f: 'YJ', w: 400, anchor: 'middle', ...o });
+  const y = (x, yy, sz, fill, txt, o = {}) => T(x, yy, sz, fill, txt, { f: 'BHS', w: 400, anchor: 'middle', ...o });
   let s = R(0, 0, W, H, CR);
   // 종이 얼룩 점
   let seed = 3; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647; let sp_ = '';

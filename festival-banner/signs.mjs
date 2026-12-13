@@ -11,7 +11,7 @@ const PLACE = '4층 2-1반 · 2-2반';
 // 안내판 데이터: fun = 병맛, basic = 기본
 const SIGNS = [
   { key: 'ticket', c: '#c6ff3a', icon: 'coin', dir: 'right', tag: 'START',
-    fun: { path: 'C:\\HAEWON\\ticket_booth.exe', step: 'STEP 01 · 여기서 시작', title: '입장권 받는 곳', en: 'TICKET BOOTH', desc: '공짜 코인 주는 곳 (진짜임)', bubble: '일단 여기부터 ㄱㄱ', sticker: '공짜 코인' },
+    fun: { path: 'C:\\HAEWON\\ticket_booth.exe', step: 'STEP 01 · 여기서 시작', title: '입장권 받는 곳', en: 'TICKET BOOTH', desc: '입장권 받고 코인 받고 시작!', bubble: '일단 여기부터 ㄱㄱ', sticker: 'START' },
     basic: { path: 'C:\\HAEWON\\ticket_booth.exe', step: 'STEP 01 · START HERE', title: '입장권 받는 곳', en: 'TICKET BOOTH', desc: 'QR 입장권 + 기본 코인 받고 시작!', bubble: '여기서 시작하세요', sticker: 'START' } },
   { key: 'activity', c: '#4fe3ff', icon: 'inv', dir: 'right', tag: 'ZONE 01',
     fun: { path: 'C:\\ZONE_01\\activity.exe', step: 'ZONE 01', title: '액티비티 입구', en: 'ACTIVITY ZONE', desc: '교실에서 땀 흘리는 거 실화?', bubble: '몸 풀고 오셈', sticker: '땀 주의' },
