@@ -540,11 +540,66 @@ function wayBanner(kind) {
   return svgWrap(W, H, s);
 }
 
+// ================= A4 찌라시 (쨍한 전단지 + 뜯어가는 쿠폰) =================
+function posterFlyer() {
+  const W = PW, H = PH, cx = W / 2;
+  const Y = '#ffe94a', RED = '#ff2a2a', BK = '#141414', PK = '#ff3fa4', CY = '#19c3ff', LM = '#b6ff00';
+  const t = (x, y, sz, fill, txt, o = {}) => T(x, y, sz, fill, txt, { w: 900, ...o });
+  const burst = (x, y, r, n, fill, lines, fs, rot, tc = BK) => {
+    let pts = ''; for (let i = 0; i < n * 2; i++) { const a = i / (n * 2) * Math.PI * 2, rr = i % 2 ? r * 0.78 : r; pts += `${x + Math.cos(a) * rr},${y + Math.sin(a) * rr} `; }
+    let g = `<g transform="rotate(${rot} ${x} ${y})"><polygon points="${pts}" fill="${BK}" transform="translate(4 4)"/><polygon points="${pts}" fill="${fill}" stroke="${BK}" stroke-width="3" stroke-linejoin="round"/>`;
+    lines.forEach((l, i) => { g += t(x, y + fs * 0.36 + (i - (lines.length - 1) / 2) * fs * 1.15, fs, tc, l, { anchor: 'middle' }); });
+    return g + '</g>';
+  };
+  let s = R(0, 0, W, H, Y);
+  s += `<defs><pattern id="dotsF" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="2.2" fill="${PK}"/></pattern>
+  <radialGradient id="fadeF"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  <mask id="mF"><rect width="${W}" height="${H}" fill="#000"/><circle cx="0" cy="250" r="230" fill="url(#fadeF)"/><circle cx="${W}" cy="560" r="230" fill="url(#fadeF)"/></mask></defs>`;
+  s += `<rect width="${W}" height="${H}" fill="url(#dotsF)" opacity=".35" mask="url(#mF)"/>`;
+  // 집중선
+  let rays = ''; for (let i = 0; i < 36; i++) { const a = i / 36 * Math.PI * 2, b = a + Math.PI / 72; rays += `<path d="M${cx} 300L${cx + Math.cos(a) * 900} ${300 + Math.sin(a) * 900}L${cx + Math.cos(b) * 900} ${300 + Math.sin(b) * 900}Z"/>`; }
+  s += `<g fill="#fff" opacity=".35">${rays}</g>`;
+  // 상단 띠
+  s += R(0, 0, W, 44, RED) + t(cx, 29, 17, '#fff', '★ 긴급 속보 ★ 해원고 4층에 오락실 생김 ★ 실화임 ★', { anchor: 'middle' });
+  s += T(cx, 80, 21, BK, '해원고등학교 프로그래밍부 presents', { f: 'SLOW', w: 400, anchor: 'middle' });
+  // 헤드라인
+  s += `<g transform="rotate(-3 ${cx} 180)">` + t(cx, 150, 46, BK, '공부하다 지친 당신', { anchor: 'middle' }) +
+    t(cx + 3, 215, 60, BK, '오락실로 도망쳐라', { anchor: 'middle' }) + t(cx, 212, 60, RED, '오락실로 도망쳐라', { anchor: 'middle', stroke: BK, sw: 3 }) + '</g>';
+  // 메인 타이틀 (색수차)
+  s += `<g transform="rotate(-3 ${cx} 300)">` + t(cx - 5, 318, 100, CY, '해원 아케이드', { anchor: 'middle' }) + t(cx + 5, 318, 100, PK, '해원 아케이드', { anchor: 'middle' }) +
+    t(cx, 318, 100, BK, '해원 아케이드', { anchor: 'middle' }) + T(cx, 352, 19, BK, 'H A E W O N   A R C A D E', { f: 'JB', w: 800, anchor: 'middle' }) + '</g>';
+  s += burst(518, 110, 58, 14, LM, ['코인', '공짜!'], 19, 12) + burst(64, 168, 48, 12, PK, ['상품', '진짜 줌'], 14, -14, '#fff') + burst(536, 420, 40, 10, CY, ['ㄹㅇ'], 20, 8);
+  s += sp('ghost', 3, 20, 360) + sp('heart', 4, 470, 250, 1, { a: RED });
+  // 뭐 함?
+  const bx = 40, by = 384, bw = W - 80, bh = 196;
+  s += R(bx + 6, by + 6, bw, bh, BK, 'rx="10"') + R(bx, by, bw, bh, '#fff', `rx="10" stroke="${BK}" stroke-width="3.5"`);
+  s += R(bx, by, bw, 38, BK, 'rx="10"') + R(bx, by + 20, bw, 18, BK) + t(cx, by + 27, 19, LM, '여기서 뭐 함? (궁금하면 와봐)', { anchor: 'middle' });
+  [['직접 만든 게임', '(공부 아님 ㅇㅇ)', CY], ['아두이노 버튼 연타', '(부수면 안 됨)', PK], ['몸으로 하는 액티비티', '(땀 주의)', '#ff9a00'], ['코인 모아서 상품 GET', '(진짜로 줌)', '#27c400']].forEach(([a, b, c], i) => {
+    const y = by + 72 + i * 36;
+    s += R(bx + 22, y - 17, 18, 18, c, `stroke="${BK}" stroke-width="2.5"`) + t(bx + 52, y, 21, BK, a) + T(bx + bw - 22, y, 15, '#555', b, { w: 700, anchor: 'end' });
+  });
+  // 장소
+  s += R(46, 600, W - 92, 52, BK, 'rx="12"') + R(40, 594, W - 92, 52, RED, `rx="12" stroke="${BK}" stroke-width="3"`) + t(cx - 3, 630, 26, '#fff', '장소: 4층 2-1반 · 2-2반', { anchor: 'middle' });
+  s += T(cx, 676, 11.5, BK, '※ 너무 재밌어서 다음 교시 지각해도 책임 안 짐  ※ 선생님 허락 받음 (진짜임)', { w: 700, anchor: 'middle' });
+  // 뜯어가는 쿠폰
+  const ty = 696, n = 9, sw = W / n;
+  s += R(0, ty, W, H - ty, '#fff');
+  s += `<path d="M0 ${ty}H${W}" stroke="${BK}" stroke-width="2" stroke-dasharray="7 5"/>`;
+  s += R(cx - 150, ty - 13, 300, 26, RED, `rx="13" stroke="${BK}" stroke-width="2.5"`) + t(cx, ty + 6, 14, '#fff', '✂ 뜯어서 갖고 오면 코인 더 줌!!', { anchor: 'middle' });
+  for (let i = 0; i < n; i++) {
+    const x = i * sw, mx = x + sw / 2, my = ty + 20 + (H - ty - 20) / 2;
+    if (i) s += `<path d="M${x} ${ty + 16}V${H}" stroke="${BK}" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+    s += `<g transform="rotate(-90 ${mx} ${my})">` + t(mx, my - 12, 15, RED, '보너스 코인 쿠폰', { anchor: 'middle' }) +
+      T(mx, my + 7, 11, BK, '해원 아케이드', { w: 900, anchor: 'middle' }) + T(mx, my + 23, 10, '#444', '4층 2-1·2-2반', { w: 700, anchor: 'middle' }) + '</g>';
+  }
+  return svgWrap(W, H, s, 210, 297);
+}
+
 const jobs = {
   'haewon-arcade_현수막_3000x900mm': [wide2(3000, 900, false), 3000, 900], 'haewon-arcade_배너_600x1800mm': [tall(), 600, 1800],
   '길안내배너_코너_600x1800mm': [wayBanner('corner'), 600, 1800], '길안내배너_3층_600x1800mm': [wayBanner('floor'), 600, 1800],
   'poster_A4_진지': [posterSerious(false), 210, 297], 'poster_A3_진지': [posterSerious(true), 297, 420],
-  'poster_A4_병맛': [posterFun(false), 210, 297], 'poster_A3_병맛': [posterFun(true), 297, 420],
+  'poster_A4_병맛': [posterFun(false), 210, 297], 'poster_A4_찌라시': [posterFlyer(), 210, 297], 'poster_A3_병맛': [posterFun(true), 297, 420],
 };
 const ONLY = process.argv[2];
 if (ONLY) for (const k of Object.keys(jobs)) if (!k.includes(ONLY)) delete jobs[k];
