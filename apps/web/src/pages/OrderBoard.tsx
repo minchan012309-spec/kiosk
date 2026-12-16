@@ -9,6 +9,7 @@ import { Brand, ErrorMessage } from "../App";
 import { confirmInApp as confirm } from "../dialogs";
 
 const REMIND_MS = 45_000;
+const FRESH_MS = 60_000;
 const prefsKey = "pcclub.orderBoard.v1";
 type Prefs = { sound: boolean; voice: boolean; remind: boolean };
 const loadPrefs = (): Prefs => {
@@ -85,7 +86,8 @@ export function OrderBoard() {
   const [logged, setLogged] = useState<boolean>();
   const [started, setStarted] = useState(false);
   const [prefs, setPrefs] = useState(loadPrefs);
-  const [flash, setFlash] = useState<string>();
+  // 새로 들어온 주문 id → 테두리 깜빡임을 멈출 시각
+  const [fresh, setFresh] = useState<Record<string, number>>({});
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [now, setNow] = useState(Date.now());
@@ -121,7 +123,11 @@ export function OrderBoard() {
         const name = (id: string) =>
           next.seats.find((s) => s.id === id)?.name || "?";
         const text = announcement(fresh, name);
-        setFlash(text);
+        const until = Date.now() + FRESH_MS;
+        setFresh((f) => ({
+          ...f,
+          ...Object.fromEntries(fresh.map((o) => [o.id, until])),
+        }));
         alert("주문이 들어왔습니다. " + text, 2);
       }
     } catch {
@@ -178,9 +184,6 @@ export function OrderBoard() {
   }, [started]);
 
   useEffect(() => {
-    if (!waiting.length) setFlash(undefined);
-  }, [waiting.length]);
-  useEffect(() => {
     localStorage.setItem(prefsKey, JSON.stringify(prefs));
   }, [prefs]);
 
@@ -200,7 +203,6 @@ export function OrderBoard() {
       await pending.current.run(path, { status }, (key) =>
         api(path, { status }, key),
       );
-      if (status !== "cancelled" && flash) setFlash(undefined);
       await refresh();
     } catch (e) {
       setError((e as Error).message);
@@ -288,7 +290,8 @@ export function OrderBoard() {
         "ob-card" +
         (o.status === "received" && now - o.createdAt > 3 * 60000
           ? " late"
-          : "")
+          : "") +
+        (o.status === "received" && (fresh[o.id] || 0) > now ? " fresh" : "")
       }
     >
       <div className="ob-seat">{seatCall(seatName(o.seatId))}</div>
@@ -424,13 +427,6 @@ export function OrderBoard() {
             </button>
           </div>
         </div>
-      )}
-      {flash && started && (
-        <button className="ob-flash" onClick={() => setFlash(undefined)}>
-          <span>새 주문!</span>
-          <strong>{flash}</strong>
-          <small>눌러서 닫기</small>
-        </button>
       )}
     </div>
   );
