@@ -2267,3 +2267,188 @@ label.check { display: flex; align-items: center; gap: 8px; margin: 12px 0; }
 .seat-legend i.occupied { background: #ff5c7a !important; }
 .path-pick { display: flex; gap: 8px; } .path-pick input { flex: 1; min-width: 0; } .path-pick button { flex: none; }
 .quick-coins button:nth-child(n+6) { background: #3a1820; color: #ffb3c0; border-color: #ff5c7a; }
+
+/* 주문 알림 태블릿 화면 (#/orders) */
+.order-board {
+  min-height: 100vh;
+  padding: 16px 20px 32px;
+  background: var(--bg);
+}
+.ob-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.ob-header h1 {
+  margin: 0;
+  font-size: 26px;
+}
+.ob-toggles {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.ob-toggles button.active {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.ob-toggles a {
+  color: var(--muted);
+  padding: 10px 8px;
+}
+.ob-columns {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 760px) {
+  .ob-columns {
+    grid-template-columns: 1fr;
+  }
+}
+.ob-col {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px;
+  display: grid;
+  gap: 12px;
+}
+.ob-col h2 {
+  margin: 0;
+  font-size: 22px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ob-col h2 span {
+  background: var(--line);
+  border-radius: 999px;
+  padding: 2px 12px;
+  font-size: 18px;
+}
+.ob-col.new h2 span {
+  background: var(--accent);
+  color: var(--accent-dark);
+}
+.ob-col h3 {
+  margin: 10px 0 0;
+  font-size: 15px;
+  color: var(--muted);
+}
+.ob-empty {
+  font-size: 18px;
+  padding: 20px 0;
+  text-align: center;
+}
+.ob-card {
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: grid;
+  gap: 4px;
+}
+.ob-col.new .ob-card {
+  border-color: var(--accent);
+  animation: ob-pulse 1.6s ease-in-out 4;
+}
+.ob-card.late {
+  border-color: #ff6b5a !important;
+  animation: ob-pulse-late 1.2s ease-in-out infinite;
+}
+.ob-seat {
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.ob-item {
+  font-size: 24px;
+  font-weight: 600;
+}
+.ob-meta {
+  color: var(--muted);
+  font-size: 15px;
+}
+.ob-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.ob-actions button {
+  padding: 14px 18px;
+  font-size: 18px;
+}
+.ob-actions .primary {
+  flex: 1;
+}
+.ob-done {
+  color: var(--muted);
+  font-size: 15px;
+}
+.ob-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / 0.7);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  z-index: 50;
+}
+.ob-overlay .panel {
+  max-width: 440px;
+  padding: 28px;
+}
+.ob-overlay .primary {
+  font-size: 22px;
+  padding: 18px;
+}
+.ob-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  border: 0;
+  border-radius: 0;
+  display: grid;
+  place-content: center;
+  gap: 16px;
+  text-align: center;
+  padding: 40px;
+  background: var(--accent) !important;
+  color: #101806 !important;
+  animation: ob-flash 0.5s ease-in-out 6 alternate;
+}
+.ob-flash * {
+  color: #101806 !important;
+}
+.ob-flash span {
+  font-size: 40px;
+  font-weight: 800;
+}
+.ob-flash strong {
+  font-size: clamp(32px, 6vw, 64px);
+  line-height: 1.25;
+}
+.ob-flash small {
+  font-size: 18px;
+  opacity: 0.7;
+}
+@keyframes ob-flash {
+  to {
+    filter: brightness(0.75);
+  }
+}
+@keyframes ob-pulse {
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+}
+@keyframes ob-pulse-late {
+  50% {
+    box-shadow: 0 0 0 6px rgb(255 107 90 / 0.4);
+  }
+}

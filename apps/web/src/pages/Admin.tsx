@@ -337,6 +337,11 @@ export function Admin() {
         >
           키오스크 화면 열기 ↗
         </a>
+        {allowed("orders.manage") && (
+          <a className="kiosk-link" href="#/orders">
+            주문 알림 화면 (태블릿) ↗
+          </a>
+        )}
         <div className="sidebar-bottom">
           <span className="badge">
             <i /> SUPABASE CLOUD
