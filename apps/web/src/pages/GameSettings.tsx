@@ -33,8 +33,8 @@ export function GameSettings({
           }}
         >
           <label>
-            게임 설정 권한이 있는 관리자 이메일
-            <input name="email" type="email" required autoComplete="off" />
+            게임 설정 권한이 있는 관리자 아이디 또는 이메일
+            <input name="email" type="text" required autoComplete="off" />
           </label>
           <label>
             관리자 계정 비밀번호

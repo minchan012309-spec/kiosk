@@ -195,17 +195,20 @@ export function Admin() {
               </label>
             )}
             <label>
-              관리자 이메일
+              아이디 또는 이메일
               <input
                 name="email"
-                type="email"
+                type="text"
                 required
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
                 autoComplete="username"
-                placeholder="owner@example.com"
+                placeholder="부스 아이디 또는 owner@example.com"
               />
             </label>
             <label>
-              관리자 비밀번호
+              비밀번호
               <input
                 name="password"
                 type="password"
