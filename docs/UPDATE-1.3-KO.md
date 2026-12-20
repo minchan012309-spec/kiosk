@@ -20,3 +20,7 @@
 - 로그인 화면의 "아이디 또는 이메일" 칸에 아이디만 입력하면 됩니다. 기존 이메일 관리자 계정은 그대로 이메일로 로그인합니다.
 - **적용 방법:** `supabase/functions/club-admin/index.ts`를 Edge Function `club-admin`에 다시 붙여 넣고 Deploy 하세요. SQL 변경은 없습니다.
 - 내부적으로는 `아이디@booth.pcclub.local` 가상 이메일로 Supabase Auth에 저장되며, 메일은 발송되지 않습니다.
+
+## 코인 500개 단위 (서버 확인)
+
+입장권 코인 추가·차감은 500개 단위로만 됩니다. 화면뿐 아니라 서버에서도 막으려면 Supabase SQL Editor에서 [006_coin_step.sql](../supabase/migrations/006_coin_step.sql)을 한 번 실행하세요(004 적용 후, 기존 데이터 보존, 다시 실행해도 안전). 부스·관리자 계정 모두에 적용되며, PC 이용자 코인 조정(좌석 화면)에는 적용되지 않습니다.
