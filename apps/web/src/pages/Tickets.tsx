@@ -18,6 +18,8 @@ type Props = {
   coinOnly?: boolean;
 };
 
+const COIN_STEP = 500;
+
 async function qrSvg(code: string) {
   return QRCode.toString(code, {
     type: "svg",
@@ -289,14 +291,14 @@ export function TicketsPanel({ state, busy, run, allowed, coinOnly }: Props) {
                   />
                 </label>
                 <div className="quick-coins">
-                  {[1, 3, 5, 10, 20, -1, -3, -5, -10, -20].map((n) => (
+                  {[500, 1000, 1500, 2000, 3000, -500, -1000, -1500, -2000, -3000].map((n) => (
                     <button
                       key={n}
-                      disabled={busy}
+                      disabled={busy || (ticket.coins || 0) + n < 0}
                       onClick={() => void act("/admin/tickets/award", { coins: n, reason })}
                     >
                       {n > 0 ? "+" : ""}
-                      {n}
+                      {money(n)}
                     </button>
                   ))}
                 </div>
@@ -305,19 +307,33 @@ export function TicketsPanel({ state, busy, run, allowed, coinOnly }: Props) {
                   onSubmit={(e) => {
                     e.preventDefault();
                     const n = Number(custom);
-                    if (n) void act("/admin/tickets/award", { coins: n, reason });
+                    if (n && n % COIN_STEP === 0)
+                      void act("/admin/tickets/award", { coins: n, reason });
                     setCustom("");
                   }}
                 >
                   <label>
-                    직접 입력 (차감은 -)
+                    직접 입력 · {COIN_STEP}개 단위 (차감은 -)
                     <input
                       value={custom}
                       inputMode="numeric"
+                      placeholder="예) 1500, -500"
                       onChange={(e) => setCustom(e.target.value.replace(/[^0-9-]/g, ""))}
                     />
                   </label>
-                  <button disabled={busy || !Number(custom)}>지급</button>
+                  <button
+                    disabled={
+                      busy ||
+                      !Number(custom) ||
+                      Number(custom) % COIN_STEP !== 0 ||
+                      (ticket.coins || 0) + Number(custom) < 0
+                    }
+                  >
+                    {Number(custom) < 0 ? "차감" : "지급"}
+                  </button>
+                  {!!Number(custom) && Number(custom) % COIN_STEP !== 0 && (
+                    <small className="danger-text">{COIN_STEP}개 단위로 입력하세요.</small>
+                  )}
                 </form>
               </div>
             )}
