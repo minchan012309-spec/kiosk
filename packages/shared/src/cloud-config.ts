@@ -50,3 +50,17 @@ export function normalizePermissions(p: string[]) {
     ]),
   ];
 }
+// 부스 운영자 계정: 이메일 없이 아이디로 로그인. Supabase Auth에는 아래 가상 도메인 이메일로 저장되며 메일은 보내지 않습니다.
+export const BOOTH_EMAIL_DOMAIN = "booth.pcclub.local";
+export const BOOTH_PERMISSIONS = ["dashboard.view", "tickets.coins"];
+export const BOOTH_ID_PATTERN = "[a-z0-9][a-z0-9_.\\-]{2,29}";
+export function loginEmail(id: string) {
+  const v = String(id || "").trim().toLowerCase();
+  return v.includes("@") ? v : `${v}@${BOOTH_EMAIL_DOMAIN}`;
+}
+export function isBoothEmail(email?: string | null) {
+  return !!email && email.toLowerCase().endsWith("@" + BOOTH_EMAIL_DOMAIN);
+}
+export function loginName(email?: string | null) {
+  return isBoothEmail(email) ? email!.split("@")[0] : email || "";
+}

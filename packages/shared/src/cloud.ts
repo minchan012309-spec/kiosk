@@ -1,5 +1,9 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./cloud-config";
+import {
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY,
+  loginEmail,
+} from "./cloud-config";
 export function makeCloudClient(persist = false) {
   return createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
     auth: {
@@ -30,7 +34,7 @@ export async function cloudRequest(
   if (path === "/health") return { ok: true, setup: true, cloud: true };
   if (path === "/admin/login") {
     const { error } = await client.auth.signInWithPassword({
-      email: body.email,
+      email: loginEmail(body.email),
       password: body.password,
     });
     if (error) throw Error(message(error));
@@ -99,8 +103,11 @@ export async function cloudRequest(
 }
 export async function authorizeCloudOperator(email: string, password: string) {
   const client = makeCloudClient();
-  const { error } = await client.auth.signInWithPassword({ email, password });
-  if (error) throw Error("관리자 이메일과 비밀번호를 확인하세요.");
+  const { error } = await client.auth.signInWithPassword({
+    email: loginEmail(email),
+    password,
+  });
+  if (error) throw Error("관리자 아이디(이메일)와 비밀번호를 확인하세요.");
   try {
     const { data, error: permissionError } = await client.rpc("club_can", {
       p_permission: "games.manage",

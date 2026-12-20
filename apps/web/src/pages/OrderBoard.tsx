@@ -244,10 +244,11 @@ export function OrderBoard() {
             }}
           >
             <label>
-              관리자 이메일
+              아이디 또는 이메일
               <input
                 name="email"
-                type="email"
+                type="text"
+                autoCapitalize="none"
                 required
                 autoComplete="username"
               />

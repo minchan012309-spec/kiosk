@@ -107,7 +107,9 @@ export function TicketsPanel({ state, busy, run, allowed, coinOnly }: Props) {
   const [count, setCount] = useState(50);
   const [showNumber, setShowNumber] = useState(true);
   const [reason, setReason] = useState(
-    () => localStorage.getItem("pcclub.booth") || "",
+    () =>
+      localStorage.getItem("pcclub.booth") ||
+      (coinOnly ? state.profile?.display_name || "" : ""),
   );
   const [custom, setCustom] = useState("");
   const [cart, setCart] = useState<Record<string, number>>({});
@@ -229,7 +231,12 @@ export function TicketsPanel({ state, busy, run, allowed, coinOnly }: Props) {
                 <strong>{money(ticket.coins || 0)}</strong>
               </div>
             </div>
-            {ticket.status === "issued" && (
+            {ticket.status === "ready" && coinOnly && (
+              <p className="danger-text">
+                아직 발급되지 않은 입장권이에요. 입구에서 먼저 발급받아야 해요.
+              </p>
+            )}
+            {ticket.status === "issued" && !coinOnly && (
               <p className="muted">
                 {ticket.name || "비공개"} {ticket.studentId}
                 {ticket.session
@@ -373,6 +380,19 @@ export function TicketsPanel({ state, busy, run, allowed, coinOnly }: Props) {
                 }}
               >
                 반납 · 초기화 (재사용)
+              </button>
+            )}
+
+            {coinOnly && (
+              <button
+                className="wide"
+                onClick={() => {
+                  setTicket(null);
+                  setCode("");
+                  setScan(true);
+                }}
+              >
+                📷 다음 입장권 찍기
               </button>
             )}
 
