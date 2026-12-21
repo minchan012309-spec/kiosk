@@ -337,7 +337,30 @@ export function Launcher({ overlay = false }: { overlay?: boolean }) {
           </div>
           <h1>{overlay ? "플레이 메뉴" : "오늘은 어떤 게임?"}</h1>
         </div>
-        {overlay && <button onClick={closeOverlay}>게임으로 돌아가기 ×</button>}
+        {overlay && (
+          <div className="actions">
+            {state.currentGame && (
+              <button
+                className="danger"
+                disabled={busy}
+                onClick={async () => {
+                  if (
+                    !(await confirm(
+                      "게임을 종료할까요? 저장하지 않은 진행은 사라질 수 있습니다.",
+                    ))
+                  )
+                    return;
+                  void call("stopGame").then((r) => {
+                    if (r) closeOverlay();
+                  });
+                }}
+              >
+                게임 종료
+              </button>
+            )}
+            <button onClick={closeOverlay}>게임으로 돌아가기 ×</button>
+          </div>
+        )}
       </div>
       <div className="balance-bar">
         <span>
