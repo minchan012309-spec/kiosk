@@ -253,6 +253,37 @@ export function Admin() {
     state?.exitRequests.filter((x) => x.status === "pending") || [];
   const seatName = (id: string) =>
     state?.seats.find((s) => s.id === id)?.name || "?";
+  const importGamePack = async (file: File) => {
+    await run(async () => {
+      const { games } = JSON.parse(await file.text());
+      if (!Array.isArray(games))
+        throw Error("게임팩 games.json 파일이 아닙니다.");
+      let added = 0;
+      for (const { cover, ...game } of games) {
+        // 이미 있는 게임은 건너뛰어, 직접 바꾼 이름·이미지를 덮어쓰지 않습니다.
+        if (state?.games.some((g) => g.id === game.id)) continue;
+        let imageUrl = "";
+        if (cover) {
+          const [, type, data] = /^data:([^;]+);base64,(.+)$/.exec(cover) || [];
+          if (!data) throw Error("대표 이미지 형식이 올바르지 않습니다.");
+          const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
+          imageUrl = await uploadCatalogImage(
+            new File([bytes], "cover", { type }),
+            "games",
+          );
+        }
+        await api(
+          "/admin/games",
+          { ...game, imageUrl, enabled: true },
+          crypto.randomUUID(),
+        );
+        added++;
+      }
+      setNotice(
+        `게임 ${added}개를 등록했습니다. 이미 있던 ${games.length - added}개는 그대로 두었습니다.`,
+      );
+    });
+  };
   const catalogSubmit = async (
     e: React.FormEvent<HTMLFormElement>,
     kind: "products" | "extensions" | "games",
@@ -315,7 +346,22 @@ export function Admin() {
                   }}
                 >
                   <span>
-                    {["◈", "▣", "▦", "▤", "◉", "▷", "⚙", "≡", "♙", "◐", "⌑", "♛"][i]}
+                    {
+                      [
+                        "◈",
+                        "▣",
+                        "▦",
+                        "▤",
+                        "◉",
+                        "▷",
+                        "⚙",
+                        "≡",
+                        "♙",
+                        "◐",
+                        "⌑",
+                        "♛",
+                      ][i]
+                    }
                   </span>
                   {t}
                   {i === 3 &&
@@ -901,6 +947,19 @@ export function Admin() {
           <div className="two-columns">
             <section className="panel">
               <h2>등록된 게임</h2>
+              <label>
+                게임팩 가져오기 (games.json)
+                <input
+                  type="file"
+                  accept=".json,application/json"
+                  disabled={busy}
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    e.target.value = "";
+                    if (file) void importGamePack(file);
+                  }}
+                />
+              </label>
               {!state?.games.length && (
                 <Empty>게임 실행 파일을 등록해 주세요.</Empty>
               )}
@@ -987,8 +1046,9 @@ export function Admin() {
                   </span>
                 </label>
                 <p className="fine">
-                  PC Club Admin 앱에서는 파일 선택으로 경로가 자동 입력돼요. PC마다
-                  설치 위치가 다르면 각 PC 런처의 운영자 메뉴에서 선택하면 됩니다.
+                  PC Club Admin 앱에서는 파일 선택으로 경로가 자동 입력돼요.
+                  PC마다 설치 위치가 다르면 각 PC 런처의 운영자 메뉴에서
+                  선택하면 됩니다.
                 </p>
                 <label>
                   실행 인수 (JSON 배열)

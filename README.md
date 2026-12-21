@@ -1,6 +1,6 @@
 # PC CLUB 1.3 · Supabase 축제 PC방
 
-**[설치 프로그램 ZIP](https://github.com/minchan012309-spec/kiosk/releases/download/v1.3.2/PC-Club-Installers.zip)** · **[SQL·Edge Function 설정 파일](https://github.com/minchan012309-spec/kiosk/releases/download/v1.3.2/Supabase-Setup.zip)**
+**[설치 프로그램 ZIP](https://github.com/minchan012309-spec/kiosk/releases/download/v1.3.3/PC-Club-Installers.zip)** · **[SQL·Edge Function 설정 파일](https://github.com/minchan012309-spec/kiosk/releases/download/v1.3.3/Supabase-Setup.zip)**
 
 **[폰 / 관리자 웹](https://minchan012309-spec.github.io/kiosk/#/admin)** · **[키오스크 웹](https://minchan012309-spec.github.io/kiosk/#/kiosk)**
 
@@ -33,11 +33,15 @@ Windows 바탕 화면 전환을 제한하려면 [Windows 설정·복구 안내](
 
 ### 무설치형 Windows ZIP
 
-[관리자·키오스크용](https://github.com/minchan012309-spec/kiosk/releases/download/v1.3.2/PC-Club-Admin-Portable.zip) · [학생 PC용](https://github.com/minchan012309-spec/kiosk/releases/download/v1.3.2/PC-Club-Station-Portable.zip)
+[관리자·키오스크용](https://github.com/minchan012309-spec/kiosk/releases/download/v1.3.3/PC-Club-Admin-Portable.zip) · [학생 PC용](https://github.com/minchan012309-spec/kiosk/releases/download/v1.3.3/PC-Club-Station-Portable.zip)
 
 전체 압축 해제 후 폴더 안 EXE를 실행하세요. [무설치 사용 안내](docs/PORTABLE-KO.md). 설정은 기존과 같이 Windows 사용자 AppData에 저장됩니다.
 
 이용 중 오른쪽 위 `← 내 PC` 버튼을 누르면 시간·머니·주문 상태창이 열립니다. 일부 게임의 독점 전체화면에서는 가려질 수 있으므로 테두리 없는 전체화면을 사용하세요.
+
+### 1.3.3 · 게임 종료 버튼, 게임팩
+
+게임 중 오른쪽 위 메뉴의 `게임 종료` 버튼, 관리자 게임 화면의 `게임팩 가져오기(games.json)`, HTML 게임을 단독 전체화면 exe로 만드는 도구(`tools/html-to-exe`).
 
 ### 1.2 업데이트
 
@@ -47,6 +51,6 @@ Windows 바탕 화면 전환을 제한하려면 [Windows 설정·복구 안내](
 
 ### 무설치 통합 다운로드
 
-[PC-Club-Portable.zip 하나 받기](https://github.com/minchan012309-spec/kiosk/releases/download/v1.3.2/PC-Club-Portable.zip). 한 번 압축 해제하면 학생용 `Station`과 관리자용 `Server` 폴더가 나옵니다. 학생 PC에서는 Station만 실행하세요.
+[PC-Club-Portable.zip 하나 받기](https://github.com/minchan012309-spec/kiosk/releases/download/v1.3.3/PC-Club-Portable.zip). 한 번 압축 해제하면 학생용 `Station`과 관리자용 `Server` 폴더가 나옵니다. 학생 PC에서는 Station만 실행하세요.
 
 GitHub Pages의 브랜치 게시에서도 관리자 앱이 열리도록 저장소 루트의 `index.html`, `.nojekyll`, `pcclub-web/`에 빌드 결과를 함께 둡니다. 웹 코드 업데이트 시 `npm run build` 후 `node scripts/publish-web-root.mjs`를 실행하고 생성 파일도 커밋하세요. Pages 워크플로는 공개 주소의 앱 모듈과 빌드 표시 파일을 확인한 뒤 성공 처리합니다.
