@@ -984,6 +984,32 @@ export function Admin() {
                   >
                     수정
                   </button>
+                  <button
+                    className="danger"
+                    disabled={busy}
+                    onClick={async () => {
+                      if (
+                        !(await confirm(
+                          `${g.name} 게임을 목록에서 삭제할까요? PC의 게임 파일은 지워지지 않습니다.`,
+                        ))
+                      )
+                        return;
+                      if (
+                        await run(() =>
+                          api(
+                            `/admin/games/${g.id}/delete`,
+                            {},
+                            crypto.randomUUID(),
+                          ),
+                        )
+                      )
+                        setEditing((e: any) =>
+                          e?.value?.id === g.id ? null : e,
+                        );
+                    }}
+                  >
+                    삭제
+                  </button>
                 </div>
               ))}
             </section>
