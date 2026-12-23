@@ -391,6 +391,16 @@ export function Admin() {
             주문 알림 화면 (태블릿) ↗
           </a>
         )}
+        {allowed("tickets.exchange") && (
+          // 데스크톱 앱은 새 창을 막으므로 같은 창에서 엽니다.
+          <a
+            className="kiosk-link"
+            href="#/exchange"
+            target={window.cafe ? undefined : "_blank"}
+          >
+            환전소 화면 열기 ↗
+          </a>
+        )}
         <div className="sidebar-bottom">
           <span className="badge">
             <i /> SUPABASE CLOUD
