@@ -15,6 +15,18 @@ export function makeCloudClient(persist = false) {
   });
 }
 export const cloud = makeCloudClient(typeof window !== "undefined");
+/** 이용자가 만지는 화면용 로그인. 관리자 로그인과 분리되고 탭을 닫으면 사라집니다. */
+export function makeScreenClient(name: string) {
+  return createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+    auth: {
+      storage: sessionStorage,
+      storageKey: "pcclub.screen." + name,
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: false,
+    },
+  });
+}
 function message(error: any) {
   const text = error?.message || "클라우드 요청에 실패했습니다.";
   if (

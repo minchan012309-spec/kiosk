@@ -6,6 +6,7 @@ import { Kiosk } from "./pages/Kiosk";
 import { Admin } from "./pages/Admin";
 import { Launcher } from "./pages/Launcher";
 import { OrderBoard } from "./pages/OrderBoard";
+import { Exchange } from "./pages/Exchange";
 function Routes() {
   const [route, setRoute] = useState(
     location.hash.slice(1) || location.pathname,
@@ -18,7 +19,19 @@ function Routes() {
   if (route.startsWith("/launcher") || route.startsWith("/overlay"))
     return <Launcher overlay={route.startsWith("/overlay")} />;
   if (route.startsWith("/kiosk")) return <Kiosk />;
-  if (route.startsWith("/orders")) return <OrderBoard />;
+  if (route.startsWith("/orders")) 
+    return (
+      <OrderBoard
+        zone={
+          route.startsWith("/orders/exchange")
+            ? "exchange"
+            : route.startsWith("/orders/all")
+              ? "all"
+              : "pc"
+        }
+      />
+    );
+  if (route.startsWith("/exchange")) return <Exchange />;
   return <Admin />;
 }
 export function App() {

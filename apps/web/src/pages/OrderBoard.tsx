@@ -6,10 +6,21 @@ import type {
 import { PendingOperations } from "../../../../packages/shared/src/operations";
 import { api, subscribe } from "../api";
 import { Brand, ErrorMessage } from "../App";
+import {
+  exchangeGroups,
+  exchangeSpeech,
+  isExchangeOrder,
+  orderItem,
+  ticketTail,
+  type Zone,
+} from "../zones";
 import { confirmInApp as confirm } from "../dialogs";
 
 const REMIND_MS = 45_000;
 const FRESH_MS = 60_000;
+/** 환전소 교환 카드는 이 시간이 지나면 알아서 내려갑니다. */
+const EXCHANGE_MS = 10 * 60_000;
+const handedKey = "pcclub.exchangeHanded.v1";
 const prefsKey = "pcclub.orderBoard.v1";
 type Prefs = { sound: boolean; voice: boolean; remind: boolean };
 const loadPrefs = (): Prefs => {
@@ -81,7 +92,19 @@ export function announcement(
     .join(" ");
 }
 
-export function OrderBoard() {
+export function OrderBoard({ zone }: { zone: Zone | "all" }) {
+  const showPc = zone !== "exchange";
+  const showExchange = zone !== "pc";
+  const zoneRef = useRef(zone);
+  zoneRef.current = zone;
+  // 환전소 교환은 서버에서 이미 완료 상태라, 건네준 표시는 이 태블릿에만 저장합니다.
+  const [handed, setHanded] = useState<string[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem(handedKey) || "[]");
+    } catch {
+      return [];
+    }
+  });
   const [state, setState] = useState<AdminState>();
   const [logged, setLogged] = useState<boolean>();
   const [started, setStarted] = useState(false);
@@ -113,22 +136,37 @@ export function OrderBoard() {
       const next = await api<AdminState>("/admin/state");
       setLogged(true);
       setState(next);
-      const fresh = next.orders.filter(
-        (o) =>
-          o.status === "received" && known.current && !known.current.has(o.id),
+      const added = next.orders.filter(
+        (o) => known.current && !known.current.has(o.id),
       );
+      const pcFresh = added.filter(
+        (o) =>
+          zoneRef.current !== "exchange" &&
+          !isExchangeOrder(o) &&
+          o.status === "received",
+      );
+      const exchangeFresh = added.filter(
+        (o) => zoneRef.current !== "pc" && isExchangeOrder(o),
+      );
+      const fresh = [...pcFresh, ...exchangeFresh];
       // 처음 불러올 때 있던 주문은 다시 읽지 않습니다.
       known.current = new Set(next.orders.map((o) => o.id));
       if (fresh.length) {
         const name = (id: string) =>
           next.seats.find((s) => s.id === id)?.name || "?";
-        const text = announcement(fresh, name);
+        const text = [
+          pcFresh.length &&
+            "주문이 들어왔습니다. " + announcement(pcFresh, name),
+          exchangeSpeech(exchangeFresh),
+        ]
+          .filter(Boolean)
+          .join(" ");
         const until = Date.now() + FRESH_MS;
         setFresh((f) => ({
           ...f,
           ...Object.fromEntries(fresh.map((o) => [o.id, until])),
         }));
-        alert("주문이 들어왔습니다. " + text, 2);
+        alert(text, 2);
       }
     } catch {
       setLogged(false);
@@ -149,7 +187,10 @@ export function OrderBoard() {
   }, [logged]);
 
   // 아무도 확인하지 않은 주문이 남아 있으면 주기적으로 다시 알립니다.
-  const waiting = state?.orders.filter((o) => o.status === "received") || [];
+  const pcOrders = showPc
+    ? state?.orders.filter((o) => !isExchangeOrder(o)) || []
+    : [];
+  const waiting = pcOrders.filter((o) => o.status === "received");
   const waitingRef = useRef(waiting);
   waitingRef.current = waiting;
   useEffect(() => {
@@ -275,8 +316,22 @@ export function OrderBoard() {
     !!state?.profile &&
     state.profile.role !== "owner" &&
     !state.profile.permissions.includes("orders.manage");
-  const preparing = state?.orders.filter((o) => o.status === "preparing") || [];
-  const done = (state?.orders || [])
+  const groups = showExchange ? exchangeGroups(state?.orders || []) : [];
+  const toHand = groups.filter(
+    (g) =>
+      now - g.createdAt < EXCHANGE_MS && !handed.includes(g.items[0].id),
+  );
+  const exchanged = groups
+    .filter((g) => !toHand.includes(g))
+    .slice(-8)
+    .reverse();
+  const markHanded = (id: string) => {
+    const next = [...handed, id].slice(-300);
+    setHanded(next);
+    localStorage.setItem(handedKey, JSON.stringify(next));
+  };
+  const preparing = pcOrders.filter((o) => o.status === "preparing");
+  const done = pcOrders
     .filter((o) => o.status === "delivered")
     .slice(-6)
     .reverse();
@@ -338,7 +393,24 @@ export function OrderBoard() {
     <div className="order-board">
       <header className="ob-header">
         <Brand />
-        <h1>주문 알림</h1>
+        <h1>{zone === "exchange" ? "교환 알림" : "주문 알림"}</h1>
+        <div className="ob-zones" role="group" aria-label="알림 받을 곳">
+          {(
+            [
+              ["pc", "PC존"],
+              ["exchange", "환전소"],
+              ["all", "전체"],
+            ] as const
+          ).map(([z, label]) => (
+            <a
+              key={z}
+              href={"#/orders/" + z}
+              aria-current={zone === z ? "page" : undefined}
+            >
+              {label}
+            </a>
+          ))}
+        </div>
         <div className="ob-toggles">
           {(
             [
@@ -381,18 +453,50 @@ export function OrderBoard() {
       <div className="ob-columns">
         <section className="ob-col new">
           <h2>
-            새 주문 <span>{waiting.length}</span>
+            {zone === "exchange" ? "건네줄 간식" : "새 주문"}{" "}
+            <span>{waiting.length + toHand.length}</span>
           </h2>
-          {!waiting.length && (
-            <p className="muted ob-empty">새 주문이 없어요.</p>
+          {!waiting.length && !toHand.length && (
+            <p className="muted ob-empty">
+              {zone === "exchange" ? "새 교환이 없어요." : "새 주문이 없어요."}
+            </p>
           )}
           {waiting.map(card)}
+          {toHand.map((g) => (
+            <div
+              key={g.key}
+              className={
+                "ob-card exchange" +
+                ((fresh[g.items[0].id] || 0) > now ? " fresh" : "")
+              }
+            >
+              <div className="ob-seat">환전소</div>
+              {g.items.map((o) => (
+                <div className="ob-item" key={o.id}>
+                  {orderItem(o)}
+                </div>
+              ))}
+              <div className="ob-meta">
+                {ticketTail(g.items[0])} · {ago(g.createdAt)}
+              </div>
+              <div className="ob-actions">
+                <button
+                  className="primary"
+                  onClick={() => markHanded(g.items[0].id)}
+                >
+                  건네줬어요
+                </button>
+              </div>
+            </div>
+          ))}
         </section>
         <section className="ob-col">
-          <h2>
-            준비 중 <span>{preparing.length}</span>
-          </h2>
-          {!preparing.length && (
+          {showPc && (
+            <h2>
+              준비 중 <span>{preparing.length}</span>
+            </h2>
+          )}
+          {showPc && !preparing.length && (
             <p className="muted ob-empty">준비 중인 주문이 없어요.</p>
           )}
           {preparing.map(card)}
@@ -402,6 +506,17 @@ export function OrderBoard() {
               {done.map((o) => (
                 <div className="ob-done" key={o.id}>
                   {seatCall(seatName(o.seatId))} · {o.name}
+                </div>
+              ))}
+            </>
+          )}
+          {showExchange && (
+            <>
+              <h3>최근 환전소 교환</h3>
+              {!exchanged.length && <div className="ob-done">아직 없어요.</div>}
+              {exchanged.map((g) => (
+                <div className="ob-done" key={g.key}>
+                  {ticketTail(g.items[0])} · {g.items.map(orderItem).join(", ")}
                 </div>
               ))}
             </>
