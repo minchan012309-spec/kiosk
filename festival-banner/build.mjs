@@ -590,11 +590,35 @@ function posterFlyer() {
   return svgWrap(W, H, s, 210, 297);
 }
 
+// ================= 바닥 스티커 A4 가로 (입구 / 출구 / 들어가는 곳 아님) =================
+function floorSign(kind) {
+  const W = 600, H = 424.26, BK = '#111';
+  const col = { in: C.lime, out: C.pink, no: '#ffd400' }[kind];
+  let s = `<defs><pattern id="hz${kind}" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="28" height="28" fill="${BK}"/><rect width="14" height="28" fill="${col}"/></pattern></defs>`;
+  s += R(0, 0, W, 22, `url(#hz${kind})`) + R(0, H - 22, W, 22, `url(#hz${kind})`) + R(0, 0, 22, H, `url(#hz${kind})`) + R(W - 22, 0, 22, H, `url(#hz${kind})`);
+  const ax = 150, ay = H / 2;
+  if (kind !== 'no') {
+    s += `<circle cx="${ax}" cy="${ay}" r="128" fill="${col}" fill-opacity=".14" stroke="${col}" stroke-width="5"/>`;
+    s += `<g transform="translate(${ax} ${ay}) rotate(270) scale(2.25)"><path d="M8 37H50V14L93 50L50 86V63H8Z" transform="translate(-46 -46)" fill="#0b0524"/><path d="M8 37H50V14L93 50L50 86V63H8Z" transform="translate(-50 -50)" fill="${col}" stroke="${BK}" stroke-width="2.6" stroke-linejoin="round"/></g>`;
+    s += T(300, 228, 140, C.text, kind === 'in' ? '입구' : '출구', { f: 'BHS', w: 400 });
+    s += T(304, 286, kind === 'in' ? 38 : 46, col, kind === 'in' ? 'ENTRANCE' : 'EXIT', { f: 'JB', w: 800, ls: kind === 'in' ? 2 : 14 });
+    s += T(304, 330, 18, C.mute, '해원 아케이드 · 4층 2-1 · 2-2반', { w: 800 });
+  } else {
+    s += `<circle cx="${ax}" cy="${ay}" r="122" fill="#e8262b" stroke="#fff" stroke-width="8"/>` + R(ax - 86, ay - 22, 172, 44, '#fff', 'rx="6"');
+    s += T(300, 170, 52, C.text, '들어가는 곳', { f: 'BHS', w: 400 });
+    s += T(298, 284, 124, col, '아님', { f: 'BHS', w: 400 });
+    s += T(304, 330, 32, '#ff5a5f', 'NO ENTRY', { f: 'JB', w: 800, ls: 5 });
+    s += T(304, 362, 16, C.mute, '입구로 돌아가 주세요 · 해원 아케이드', { w: 800 });
+  }
+  return svgWrap(W, H, s, 297, 210);
+}
+
 const jobs = {
   'haewon-arcade_현수막_3000x900mm': [wide2(3000, 900, false), 3000, 900], 'haewon-arcade_배너_600x1800mm': [tall(), 600, 1800],
   '길안내배너_코너_600x1800mm': [wayBanner('corner'), 600, 1800], '길안내배너_3층_600x1800mm': [wayBanner('floor'), 600, 1800],
   'poster_A4_진지': [posterSerious(false), 210, 297], 'poster_A3_진지': [posterSerious(true), 297, 420],
-  'poster_A4_병맛': [posterFun(false), 210, 297], 'poster_A4_찌라시': [posterFlyer(), 210, 297], 'poster_A3_병맛': [posterFun(true), 297, 420],
+  'poster_A4_병맛': [posterFun(false), 210, 297], 'poster_A4_찌라시': [posterFlyer(), 210, 297],
+  '바닥_입구_A4': [floorSign('in'), 297, 210], '바닥_출구_A4': [floorSign('out'), 297, 210], '바닥_들어가는곳아님_A4': [floorSign('no'), 297, 210], 'poster_A3_병맛': [posterFun(true), 297, 420],
 };
 const ONLY = process.argv[2];
 if (ONLY) for (const k of Object.keys(jobs)) if (!k.includes(ONLY)) delete jobs[k];
