@@ -53,6 +53,8 @@ jobs:
           html = Path('dist/web/index.html').read_text()
           Path('dist/web/pcclub-build.txt').write_text(re.search(r'assets/[^"\s]+\.js', html)[0])
           PYCODE
+      - name: Add the 2026 exhibition pages
+        run: cp -r 2026 dist/web/2026
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist/web
