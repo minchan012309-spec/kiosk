@@ -1,4 +1,5 @@
 import type { Product } from "../../../packages/shared/src/contracts";
+import { soldIn } from "./zones";
 
 export type ExchangeOption = {
   product: Product;
@@ -12,7 +13,7 @@ export type ExchangeOption = {
 /** 잔액으로 바꿀 수 있는 상품과 아직 못 바꾸는 상품을 나눕니다. */
 export function exchangeOptions(products: Product[], coins: number) {
   const all: ExchangeOption[] = products
-    .filter((p) => p.enabled !== false)
+    .filter((p) => p.enabled !== false && soldIn(p, "exchange"))
     .map((product) => {
       const { price, stock } = product;
       const affordable = price > 0 ? Math.floor(coins / price) : stock;

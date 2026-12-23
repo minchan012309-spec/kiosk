@@ -15,6 +15,7 @@ export const productSchema = z
     name: text,
     price: integer,
     stock: integer,
+    zone: z.enum(["all", "pc", "exchange"]).optional(),
     imageUrl: z.string().max(2000).optional(),
     enabled: z.boolean().optional(),
   })
@@ -99,6 +100,8 @@ export type Order = {
   price: number;
   status: "received" | "preparing" | "delivered" | "cancelled";
   createdAt: number;
+  ticketId?: string;
+  source?: "exchange";
 };
 export type Command = {
   id: string;

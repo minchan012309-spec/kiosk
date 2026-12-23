@@ -19,7 +19,18 @@ function Routes() {
   if (route.startsWith("/launcher") || route.startsWith("/overlay"))
     return <Launcher overlay={route.startsWith("/overlay")} />;
   if (route.startsWith("/kiosk")) return <Kiosk />;
-  if (route.startsWith("/orders")) return <OrderBoard />;
+  if (route.startsWith("/orders")) 
+    return (
+      <OrderBoard
+        zone={
+          route.startsWith("/orders/exchange")
+            ? "exchange"
+            : route.startsWith("/orders/all")
+              ? "all"
+              : "pc"
+        }
+      />
+    );
   if (route.startsWith("/exchange")) return <Exchange />;
   return <Admin />;
 }

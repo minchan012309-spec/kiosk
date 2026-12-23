@@ -18,9 +18,18 @@ import type {
   Product,
   Extension,
   Settings,
+  Order,
 } from "../../../../packages/shared/src/contracts";
 import { api, subscribe, money, duration } from "../api";
 import { Brand, ErrorMessage } from "../App";
+import {
+  isExchangeOrder,
+  orderItem,
+  productZone,
+  ticketTail,
+  ZONE_LABELS,
+  type Zone,
+} from "../zones";
 const tabs = [
   "운영 현황",
   "입장권 / 코인",
@@ -41,6 +50,8 @@ const orderLabels: Record<string, string> = {
   delivered: "전달 완료",
   cancelled: "취소 / 환불",
 };
+const inOrderZone = (o: Order, zone: "all" | Zone) =>
+  zone === "all" || isExchangeOrder(o) === (zone === "exchange");
 export function Admin() {
   const [state, setState] = useState<AdminState>();
   const allowed = (p: string) =>
@@ -68,6 +79,7 @@ export function Admin() {
     "dashboard.view",
   ];
   const [logged, setLogged] = useState(false);
+  const [orderZone, setOrderZone] = useState<"all" | Zone>("all");
   const [needSetup, setNeedSetup] = useState(false);
   const [ready, setReady] = useState(false);
   const [tab, setTab] = useState(tabs[0]);
@@ -308,7 +320,10 @@ export function Admin() {
       }
     } else {
       data.price = Number(f.get("price"));
-      if (kind === "products") data.stock = Number(f.get("stock"));
+      if (kind === "products") {
+        data.stock = Number(f.get("stock"));
+        data.zone = f.get("zone");
+      }
       else data.seconds = Number(f.get("minutes")) * 60;
     }
     if (
@@ -387,9 +402,14 @@ export function Admin() {
           키오스크 화면 열기 ↗
         </a>
         {allowed("orders.manage") && (
-          <a className="kiosk-link" href="#/orders">
-            주문 알림 화면 (태블릿) ↗
-          </a>
+          <>
+            <a className="kiosk-link" href="#/orders/pc">
+              PC존 주문 알림 (태블릿) ↗
+            </a>
+            <a className="kiosk-link" href="#/orders/exchange">
+              환전소 교환 알림 (태블릿) ↗
+            </a>
+          </>
         )}
         {allowed("tickets.exchange") && (
           // 데스크톱 앱은 새 창을 막으므로 같은 창에서 엽니다.
@@ -757,17 +777,34 @@ export function Admin() {
         {tab === tabs[3] && (
           <section className="panel">
             <h2>간식 주문</h2>
-            {!state?.orders.length && <Empty>아직 주문이 없어요.</Empty>}
+            <div className="actions">
+              {(["all", "pc", "exchange"] as const).map((z) => (
+                <button
+                  key={z}
+                  className={orderZone === z ? "primary" : ""}
+                  onClick={() => setOrderZone(z)}
+                >
+                  {z === "all" ? "전체" : ZONE_LABELS[z]}{" "}
+                  {state?.orders.filter((o) => inOrderZone(o, z)).length || 0}
+                </button>
+              ))}
+            </div>
+            {!state?.orders.some((o) => inOrderZone(o, orderZone)) && (
+              <Empty>아직 주문이 없어요.</Empty>
+            )}
             {state?.orders
-              .slice()
+              .filter((o) => inOrderZone(o, orderZone))
               .reverse()
               .map((o) => (
                 <div className="list-row" key={o.id}>
                   <div className="order-icon">▧</div>
                   <span className="grow">
-                    <strong>{o.name}</strong>
+                    <strong>{orderItem(o)}</strong>
                     <small>
-                      PC {seatName(o.seatId)} · {money(o.price)} 코인 ·{" "}
+                      {isExchangeOrder(o)
+                        ? `환전소 · ${ticketTail(o)}`
+                        : `PC존 · PC ${seatName(o.seatId)}`}{" "}
+                      · {money(o.price)} 코인 ·{" "}
                       {new Date(o.createdAt).toLocaleTimeString("ko-KR")}
                     </small>
                   </span>
@@ -846,7 +883,7 @@ export function Admin() {
                       <small>
                         {money(p.price)} 코인 ·{" "}
                         {"stock" in p
-                          ? `재고 ${p.stock}`
+                          ? `재고 ${p.stock} · ${ZONE_LABELS[productZone(p)]}`
                           : `${p.seconds / 60}분`}
                       </small>
                     </span>
@@ -919,6 +956,23 @@ export function Admin() {
                       </label>
                     )}
                   </div>
+                  {kind === "products" && (
+                    <label>
+                      파는 곳
+                      <select
+                        name="zone"
+                        defaultValue={
+                          editing?.kind === kind
+                            ? productZone(editing.value)
+                            : "all"
+                        }
+                      >
+                        <option value="all">공용 (PC존 + 환전소)</option>
+                        <option value="pc">PC존 전용 (자리에서 주문)</option>
+                        <option value="exchange">환전소 전용</option>
+                      </select>
+                    </label>
+                  )}
                   {kind === "products" && (
                     <ImageField
                       initial={

@@ -8,6 +8,7 @@ import type {
   Ticket,
 } from "../../../../packages/shared/src/contracts";
 import { api, money } from "../api";
+import { soldIn } from "../zones";
 import { confirmInApp as confirm } from "../dialogs";
 
 type Props = {
@@ -341,7 +342,7 @@ export function TicketsPanel({ state, busy, run, allowed, coinOnly }: Props) {
             {ticket.status === "issued" && allowed("tickets.exchange") && (
               <div className="exchange">
                 <h3>환전소 · 간식 교환</h3>
-                {state.products.map((p) => (
+                {state.products.filter((p) => soldIn(p, "exchange")).map((p) => (
                   <div className="list-row" key={p.id}>
                     <span>
                       {p.name} <small className="muted">· {money(p.price)}코인 · 재고 {p.stock}</small>

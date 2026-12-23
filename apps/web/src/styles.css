@@ -667,7 +667,7 @@ details p {
   margin-left: auto;
 }
 .kiosk-link {
-  margin: 30px 14px;
+  margin: 4px 14px;
   color: #a9bbcd;
   font-size: 12px;
 }
@@ -2436,6 +2436,31 @@ label.check { display: flex; align-items: center; gap: 8px; margin: 12px 0; }
   }
 }
 
+.ob-zones {
+  display: flex;
+}
+.ob-zones a {
+  padding: 10px 16px;
+  border: 2px solid var(--line);
+  margin-left: -2px;
+  color: var(--muted);
+  text-decoration: none;
+}
+.ob-zones a[aria-current] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-dark);
+}
+.ob-col.new .ob-card.exchange {
+  border-color: #ffb84d;
+}
+.ob-card.exchange .ob-seat {
+  color: #ffb84d;
+}
+[data-theme="light"] .ob-card.exchange .ob-seat {
+  color: #9a5b00;
+}
+
 /* 환전소 잔액 조회 화면 (#/exchange) */
 .exchange-screen {
   min-height: 100vh;
@@ -2539,4 +2564,7 @@ label.check { display: flex; align-items: center; gap: 8px; margin: 12px 0; }
   flex-wrap: wrap;
   gap: 12px;
   margin-top: 24px;
+}
+.sidebar nav + .kiosk-link {
+  margin-top: 14px;
 }

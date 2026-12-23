@@ -7,6 +7,7 @@ import { PendingOperations } from "../../../../packages/shared/src/operations";
 import { useEffect, useRef, useState } from "react";
 import type { DeviceState } from "../../../../packages/shared/src/contracts";
 import { money, duration } from "../api";
+import { soldIn } from "../zones";
 import { Brand, ErrorMessage } from "../App";
 export function Launcher({ overlay = false }: { overlay?: boolean }) {
   const [state, setState] = useState<
@@ -159,6 +160,7 @@ export function Launcher({ overlay = false }: { overlay?: boolean }) {
       </div>
     );
   const session = state.session;
+  const shopProducts = (state.products || []).filter((p) => soldIn(p, "pc"));
   const exitForm = (
     <>
       <h2>관리자 승인으로 종료</h2>
@@ -463,10 +465,10 @@ export function Launcher({ overlay = false }: { overlay?: boolean }) {
       )}
       {tab === "shop" && (
         <div className="shop-grid">
-          {!state.products?.length && (
+          {!shopProducts.length && (
             <div className="empty">등록된 간식이 없습니다.</div>
           )}
-          {state.products?.map((p) => (
+          {shopProducts.map((p) => (
             <section className="panel shop-card" key={p.id}>
               <PreviewImage
                 url={p.imageUrl}
